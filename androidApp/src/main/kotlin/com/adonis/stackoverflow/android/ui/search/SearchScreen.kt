@@ -41,6 +41,9 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
@@ -51,11 +54,13 @@ import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import com.adonis.stackoverflow.android.R
+import com.adonis.stackoverflow.android.ui.components.NoNetworkDialog
 import com.adonis.stackoverflow.android.ui.theme.AcceptedGreen
 import com.adonis.stackoverflow.android.ui.theme.LinkBlue
 import com.adonis.stackoverflow.android.ui.theme.StackOverflowOrange
 import com.adonis.stackoverflow.domain.model.Question
 import com.adonis.stackoverflow.presentation.search.SearchEffect
+import com.adonis.stackoverflow.presentation.search.SearchError
 import com.adonis.stackoverflow.presentation.search.SearchIntent
 import com.adonis.stackoverflow.presentation.search.SearchState
 
@@ -66,6 +71,13 @@ fun SearchScreen(
     onNavigateToDetail: (Question) -> Unit
 ) {
     val state by viewModel.state.collectAsState()
+    var showNetworkDialog by remember { mutableStateOf(false) }
+    
+    LaunchedEffect(state.error) {
+        if (state.error is SearchError.NetworkUnavailable) {
+            showNetworkDialog = true
+        }
+    }
     
     LaunchedEffect(Unit) {
         viewModel.effects.collect { effect ->
@@ -73,6 +85,16 @@ fun SearchScreen(
                 is SearchEffect.NavigateToDetail -> onNavigateToDetail(effect.question)
             }
         }
+    }
+    
+    if (showNetworkDialog) {
+        NoNetworkDialog(
+            onDismiss = {
+                showNetworkDialog = false
+                viewModel.onIntent(SearchIntent.ClearError)
+            },
+            onRetry = { viewModel.onIntent(SearchIntent.Retry) }
+        )
     }
     
     Scaffold(
@@ -182,20 +204,16 @@ private fun SearchContent(
                 )
             }
         }
-        state.error != null -> {
+        state.error != null && state.error !is SearchError.NetworkUnavailable -> {
             Box(
                 modifier = Modifier.fillMaxSize(),
                 contentAlignment = Alignment.Center
             ) {
                 Text(
                     text = when (val error = state.error) {
-                        is com.adonis.stackoverflow.presentation.search.SearchError.NetworkUnavailable -> 
-                            stringResource(R.string.no_network_message)
-                        is com.adonis.stackoverflow.presentation.search.SearchError.ApiError -> 
-                            error.message
-                        is com.adonis.stackoverflow.presentation.search.SearchError.Unknown -> 
-                            stringResource(R.string.error_generic)
-                        null -> ""
+                        is SearchError.ApiError -> error.message
+                        is SearchError.Unknown -> stringResource(R.string.error_generic)
+                        else -> ""
                     },
                     color = MaterialTheme.colorScheme.error
                 )

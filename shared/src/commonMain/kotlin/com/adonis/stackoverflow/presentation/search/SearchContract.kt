@@ -17,6 +17,7 @@ data class SearchState(
 sealed interface SearchIntent {
     data class UpdateQuery(val query: String) : SearchIntent
     data object Search : SearchIntent
+    data object Retry : SearchIntent
     data object ClearError : SearchIntent
     data class SelectQuestion(val question: Question) : SearchIntent
 }

@@ -27,6 +27,7 @@ class SearchStateMachine(
         when (intent) {
             is SearchIntent.UpdateQuery -> handleUpdateQuery(intent.query)
             is SearchIntent.Search -> handleSearch()
+            is SearchIntent.Retry -> handleSearch()
             is SearchIntent.ClearError -> handleClearError()
             is SearchIntent.SelectQuestion -> handleSelectQuestion(intent.question)
         }

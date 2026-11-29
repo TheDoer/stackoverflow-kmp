@@ -60,6 +60,7 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import coil3.compose.AsyncImage
 import com.adonis.stackoverflow.android.R
+import com.adonis.stackoverflow.android.ui.components.NoNetworkDialog
 import com.adonis.stackoverflow.android.ui.theme.AcceptedGreen
 import com.adonis.stackoverflow.android.ui.theme.LinkBlue
 import com.adonis.stackoverflow.android.ui.theme.StackOverflowOrange
@@ -79,6 +80,13 @@ fun DetailScreen(
     onNavigateBack: () -> Unit
 ) {
     val state by viewModel.state.collectAsState()
+    var showNetworkDialog by remember { mutableStateOf(false) }
+    
+    LaunchedEffect(state.error) {
+        if (state.error is DetailError.NetworkUnavailable) {
+            showNetworkDialog = true
+        }
+    }
     
     LaunchedEffect(Unit) {
         viewModel.effects.collect { effect ->
@@ -86,6 +94,16 @@ fun DetailScreen(
                 is DetailEffect.NavigateBack -> onNavigateBack()
             }
         }
+    }
+    
+    if (showNetworkDialog) {
+        NoNetworkDialog(
+            onDismiss = {
+                showNetworkDialog = false
+                viewModel.onIntent(DetailIntent.ClearError)
+            },
+            onRetry = { viewModel.onIntent(DetailIntent.Retry) }
+        )
     }
     
     Scaffold(
@@ -160,7 +178,7 @@ private fun DetailContent(
                 )
             }
         }
-        state.error != null -> {
+        state.error != null && state.error !is DetailError.NetworkUnavailable -> {
             Box(
                 modifier = modifier.fillMaxSize(),
                 contentAlignment = Alignment.Center
@@ -168,13 +186,11 @@ private fun DetailContent(
                 Column(horizontalAlignment = Alignment.CenterHorizontally) {
                     Text(
                         text = when (state.error) {
-                            is DetailError.NetworkUnavailable -> 
-                                stringResource(R.string.no_network_message)
                             is DetailError.ApiError -> 
                                 (state.error as DetailError.ApiError).message
                             is DetailError.Unknown -> 
                                 stringResource(R.string.error_generic)
-                            null -> ""
+                            else -> ""
                         },
                         color = MaterialTheme.colorScheme.error
                     )
