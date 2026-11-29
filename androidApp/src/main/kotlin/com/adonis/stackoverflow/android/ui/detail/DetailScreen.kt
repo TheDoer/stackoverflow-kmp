@@ -48,11 +48,9 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.heading
-import androidx.compose.ui.semantics.role
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
@@ -63,14 +61,13 @@ import com.adonis.stackoverflow.android.ui.theme.AcceptedGreen
 import com.adonis.stackoverflow.android.ui.theme.Dimens
 import com.adonis.stackoverflow.android.ui.theme.LinkBlue
 import com.adonis.stackoverflow.android.ui.theme.StackOverflowOrange
-import com.adonis.stackoverflow.android.ui.theme.TagBackground
 import com.adonis.stackoverflow.domain.model.Answer
 import com.adonis.stackoverflow.domain.model.Question
 import com.adonis.stackoverflow.presentation.detail.AnswerSortOrder
-import com.adonis.stackoverflow.presentation.detail.DetailError
 import com.adonis.stackoverflow.presentation.detail.DetailUiState
 import kotlinx.collections.immutable.ImmutableList
-import kotlinx.collections.immutable.toImmutableList
+
+private const val NO_INTERNET_MESSAGE = "No internet connection"
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -81,8 +78,8 @@ fun DetailScreen(
     val uiState by viewModel.uiState.collectAsStateWithLifecycle()
     var showNetworkDialog by remember { mutableStateOf(false) }
     
-    LaunchedEffect(uiState.error) {
-        if (uiState.error is DetailError.NetworkUnavailable) {
+    LaunchedEffect(uiState.errorMessage) {
+        if (uiState.errorMessage == NO_INTERNET_MESSAGE) {
             showNetworkDialog = true
         }
     }
@@ -174,18 +171,14 @@ private fun DetailContent(
                 )
             }
         }
-        uiState.error != null && uiState.error !is DetailError.NetworkUnavailable -> {
+        uiState.errorMessage != null && uiState.errorMessage != NO_INTERNET_MESSAGE -> {
             Box(
                 modifier = modifier.fillMaxSize(),
                 contentAlignment = Alignment.Center
             ) {
                 Column(horizontalAlignment = Alignment.CenterHorizontally) {
                     Text(
-                        text = when (uiState.error) {
-                            is DetailError.ApiError -> (uiState.error as DetailError.ApiError).message
-                            is DetailError.Unknown -> stringResource(R.string.error_generic)
-                            else -> ""
-                        },
+                        text = uiState.errorMessage ?: stringResource(R.string.error_generic),
                         color = MaterialTheme.colorScheme.error
                     )
                     Spacer(modifier = Modifier.height(Dimens.spacingLarge))
@@ -203,7 +196,7 @@ private fun DetailContent(
             ) {
                 uiState.question?.let { question ->
                     item(key = "question_header") {
-                        QuestionHeader(question = question, tags = question.tags.toImmutableList())
+                        QuestionHeader(question = question, tags = question.tags)
                     }
                     
                     item(key = "answers_section_header") {
@@ -231,7 +224,7 @@ private fun DetailContent(
 
 @OptIn(ExperimentalLayoutApi::class)
 @Composable
-private fun QuestionHeader(question: Question, tags: ImmutableList<String>) {
+private fun QuestionHeader(question: Question, tags: List<String>) {
     Column(modifier = Modifier.fillMaxWidth()) {
         Spacer(modifier = Modifier.height(Dimens.spacingMedium))
         

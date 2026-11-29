@@ -56,6 +56,7 @@ import androidx.compose.ui.semantics.role
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.SpanStyle
 import androidx.compose.ui.text.buildAnnotatedString
+import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.text.withStyle
@@ -67,8 +68,9 @@ import com.adonis.stackoverflow.android.ui.theme.Dimens
 import com.adonis.stackoverflow.android.ui.theme.LinkBlue
 import com.adonis.stackoverflow.android.ui.theme.StackOverflowOrange
 import com.adonis.stackoverflow.domain.model.Question
-import com.adonis.stackoverflow.presentation.search.SearchError
 import com.adonis.stackoverflow.presentation.search.SearchUiState
+
+private const val NO_INTERNET_MESSAGE = "No internet connection"
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -79,8 +81,8 @@ fun SearchScreen(
     val uiState by viewModel.uiState.collectAsStateWithLifecycle()
     var showNetworkDialog by remember { mutableStateOf(false) }
     
-    LaunchedEffect(uiState.error) {
-        if (uiState.error is SearchError.NetworkUnavailable) {
+    LaunchedEffect(uiState.errorMessage) {
+        if (uiState.errorMessage == NO_INTERNET_MESSAGE) {
             showNetworkDialog = true
         }
     }
@@ -148,7 +150,7 @@ private fun SearchTopBar() {
                 Text(
                     text = "overflow",
                     style = MaterialTheme.typography.titleLarge,
-                    fontWeight = androidx.compose.ui.text.font.FontWeight.Bold,
+                    fontWeight = FontWeight.Bold,
                     color = MaterialTheme.colorScheme.onSurface
                 )
             }
@@ -241,17 +243,13 @@ private fun SearchContent(
                 )
             }
         }
-        uiState.error != null && uiState.error !is SearchError.NetworkUnavailable -> {
+        uiState.errorMessage != null && uiState.errorMessage != NO_INTERNET_MESSAGE -> {
             Box(
                 modifier = Modifier.fillMaxSize(),
                 contentAlignment = Alignment.Center
             ) {
                 Text(
-                    text = when (val error = uiState.error) {
-                        is SearchError.ApiError -> error.message
-                        is SearchError.Unknown -> stringResource(R.string.error_generic)
-                        else -> ""
-                    },
+                    text = uiState.errorMessage ?: stringResource(R.string.error_generic),
                     color = MaterialTheme.colorScheme.error
                 )
             }
