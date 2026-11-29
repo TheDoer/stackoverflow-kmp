@@ -79,6 +79,9 @@ dependencies {
     implementation(libs.compose.material3)
     implementation(libs.compose.foundation)
     
+    // Material Icons Extended
+    implementation("androidx.compose.material:material-icons-extended")
+    
     // Navigation
     implementation(libs.navigation.compose)
     

@@ -1,19 +1,27 @@
 package com.adonis.stackoverflow.android
 
-import androidx.compose.foundation.layout.Box
-import androidx.compose.foundation.layout.fillMaxSize
-import androidx.compose.material3.Text
+import android.app.Application
 import androidx.compose.runtime.Composable
-import androidx.compose.ui.Alignment
-import androidx.compose.ui.Modifier
+import androidx.compose.runtime.remember
+import androidx.compose.ui.platform.LocalContext
+import androidx.lifecycle.viewmodel.compose.viewModel
+import com.adonis.stackoverflow.android.ui.search.SearchScreen
+import com.adonis.stackoverflow.android.ui.search.SearchViewModel
+import com.adonis.stackoverflow.domain.model.Question
 
 @Composable
 fun StackOverflowNavHost() {
-    // Placeholder - will be replaced with actual navigation
-    Box(
-        modifier = Modifier.fillMaxSize(),
-        contentAlignment = Alignment.Center
-    ) {
-        Text("Stack Overflow KMP - Setup Complete")
+    val context = LocalContext.current
+    val appComponent = remember { (context.applicationContext as Application).appComponent }
+    
+    val searchViewModel: SearchViewModel = viewModel {
+        SearchViewModel(appComponent.searchQuestionsUseCase)
     }
+    
+    SearchScreen(
+        viewModel = searchViewModel,
+        onNavigateToDetail = { question: Question ->
+            // TODO: Navigate to detail screen
+        }
+    )
 }

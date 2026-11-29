@@ -1,0 +1,28 @@
+package com.adonis.stackoverflow.android.ui.search
+
+import androidx.lifecycle.ViewModel
+import androidx.lifecycle.viewModelScope
+import com.adonis.stackoverflow.domain.usecase.SearchQuestionsUseCase
+import com.adonis.stackoverflow.presentation.search.SearchEffect
+import com.adonis.stackoverflow.presentation.search.SearchIntent
+import com.adonis.stackoverflow.presentation.search.SearchState
+import com.adonis.stackoverflow.presentation.search.SearchStateMachine
+import kotlinx.coroutines.flow.SharedFlow
+import kotlinx.coroutines.flow.StateFlow
+
+class SearchViewModel(
+    searchQuestionsUseCase: SearchQuestionsUseCase
+) : ViewModel() {
+    
+    private val stateMachine = SearchStateMachine(
+        searchQuestionsUseCase = searchQuestionsUseCase,
+        scope = viewModelScope
+    )
+    
+    val state: StateFlow<SearchState> = stateMachine.state
+    val effects: SharedFlow<SearchEffect> = stateMachine.effects
+    
+    fun onIntent(intent: SearchIntent) {
+        stateMachine.onIntent(intent)
+    }
+}
