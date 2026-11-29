@@ -5,16 +5,11 @@
     
     <!-- Search Screen -->
     <string name="search_hint">Search…</string>
-    <string name="search_button">Search</string>
     <string name="search_empty_title">No Results</string>
     <string name="search_empty_message">No questions found for your search. Try different keywords.</string>
     <string name="search_initial_message">Search for Stack Overflow questions</string>
     
     <!-- Detail Screen -->
-    <string name="detail_title">More Info</string>
-    <string name="detail_back">Back</string>
-    <string name="answers_header">%d Answers</string>
-    <string name="answers_singular">1 Answer</string>
     <string name="sort_active">Active</string>
     <string name="sort_oldest">Oldest</string>
     <string name="sort_votes">Votes</string>
@@ -29,7 +24,6 @@
     <!-- Question Metadata -->
     <string name="asked_date">asked %s</string>
     <string name="asked_by">asked %1$s by %2$s</string>
-    <string name="reputation">%,d</string>
     
     <plurals name="answers_count">
         <item quantity="one">%d answer</item>
@@ -45,9 +39,7 @@
     </plurals>
     
     <!-- Errors -->
-    <string name="error_title">Something went wrong</string>
     <string name="error_generic">An unexpected error occurred. Please try again.</string>
-    <string name="error_retry">Retry</string>
     
     <!-- No Network Dialog -->
     <string name="no_network_title">No Internet Connection</string>
@@ -58,14 +50,10 @@
     <string name="retry">Retry</string>
     
     <!-- Accessibility -->
-    <string name="cd_stack_overflow_logo">Stack Overflow logo</string>
     <string name="cd_menu">Menu</string>
-    <string name="cd_search">Search questions</string>
     <string name="cd_accepted_answer">Has accepted answer</string>
     <string name="cd_question_stats">%1$d answers, %2$d votes, %3$d views</string>
-    <string name="cd_navigate_to_detail">View question details</string>
     <string name="cd_navigate_back">Navigate back</string>
-    <string name="cd_user_avatar">User avatar for %s</string>
     <string name="cd_loading">Loading</string>
     <string name="cd_sort_dropdown">Sort answers</string>
     <string name="cd_loading_answers">Loading answers</string>

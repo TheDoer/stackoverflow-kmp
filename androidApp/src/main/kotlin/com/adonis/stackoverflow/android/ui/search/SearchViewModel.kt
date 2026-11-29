@@ -2,6 +2,7 @@ package com.adonis.stackoverflow.android.ui.search
 
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
+import com.adonis.stackoverflow.domain.network.NetworkMonitor
 import com.adonis.stackoverflow.domain.usecase.SearchQuestionsUseCase
 import com.adonis.stackoverflow.presentation.search.SearchEffect
 import com.adonis.stackoverflow.presentation.search.SearchIntent
@@ -11,11 +12,13 @@ import kotlinx.coroutines.flow.SharedFlow
 import kotlinx.coroutines.flow.StateFlow
 
 class SearchViewModel(
-    searchQuestionsUseCase: SearchQuestionsUseCase
+    searchQuestionsUseCase: SearchQuestionsUseCase,
+    networkMonitor: NetworkMonitor
 ) : ViewModel() {
     
     private val stateMachine = SearchStateMachine(
         searchQuestionsUseCase = searchQuestionsUseCase,
+        networkMonitor = networkMonitor,
         scope = viewModelScope
     )
     

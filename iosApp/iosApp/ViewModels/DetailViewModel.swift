@@ -8,11 +8,12 @@ class DetailViewModel: ObservableObject {
     private let stateMachine: DetailStateMachine
     private var stateTask: Task<Void, Never>?
     
-    init(question: Question, getQuestionDetailUseCase: GetQuestionDetailUseCase) {
+    init(question: Question, getQuestionDetailUseCase: GetQuestionDetailUseCase, networkMonitor: NetworkMonitor) {
         let scope = ViewModelScope()
         self.stateMachine = DetailStateMachine(
             question: question,
             getQuestionDetailUseCase: getQuestionDetailUseCase,
+            networkMonitor: networkMonitor,
             scope: scope
         )
         self.state = DetailState.companion.initial(question: question)

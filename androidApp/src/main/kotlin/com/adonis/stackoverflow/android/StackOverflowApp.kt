@@ -2,7 +2,7 @@ package com.adonis.stackoverflow.android
 
 import android.app.Application
 import com.adonis.stackoverflow.di.AppComponent
-import com.adonis.stackoverflow.di.create
+import com.adonis.stackoverflow.di.createAppComponent
 
 class StackOverflowApp : Application() {
     
@@ -11,7 +11,7 @@ class StackOverflowApp : Application() {
     
     override fun onCreate() {
         super.onCreate()
-        appComponent = AppComponent::class.create()
+        appComponent = createAppComponent(this)
     }
 }
 

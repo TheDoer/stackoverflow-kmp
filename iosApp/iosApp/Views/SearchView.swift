@@ -12,7 +12,8 @@ struct SearchView: View {
         self.appComponent = appComponent
         self.onNavigateToDetail = onNavigateToDetail
         _viewModel = StateObject(wrappedValue: SearchViewModel(
-            searchQuestionsUseCase: appComponent.searchQuestionsUseCase
+            searchQuestionsUseCase: appComponent.searchQuestionsUseCase,
+            networkMonitor: appComponent.networkMonitor
         ))
     }
     

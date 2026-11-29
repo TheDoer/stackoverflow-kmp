@@ -2,8 +2,10 @@ package com.adonis.stackoverflow.presentation.search
 
 import com.adonis.stackoverflow.domain.model.DataResult
 import com.adonis.stackoverflow.domain.model.Question
+import com.adonis.stackoverflow.domain.network.NetworkMonitor
 import com.adonis.stackoverflow.domain.usecase.SearchQuestionsUseCase
 import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.Job
 import kotlinx.coroutines.flow.MutableSharedFlow
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharedFlow
@@ -15,6 +17,7 @@ import kotlinx.coroutines.launch
 
 class SearchStateMachine(
     private val searchQuestionsUseCase: SearchQuestionsUseCase,
+    private val networkMonitor: NetworkMonitor,
     private val scope: CoroutineScope
 ) {
     private val _state = MutableStateFlow(SearchState.Initial)
@@ -22,6 +25,8 @@ class SearchStateMachine(
     
     private val _effects = MutableSharedFlow<SearchEffect>()
     val effects: SharedFlow<SearchEffect> = _effects.asSharedFlow()
+    
+    private var searchJob: Job? = null
     
     fun onIntent(intent: SearchIntent) {
         when (intent) {
@@ -41,7 +46,13 @@ class SearchStateMachine(
         val currentQuery = _state.value.query
         if (currentQuery.isBlank()) return
         
-        scope.launch {
+        if (!networkMonitor.isCurrentlyConnected()) {
+            _state.update { it.copy(error = SearchError.NetworkUnavailable) }
+            return
+        }
+        
+        searchJob?.cancel()
+        searchJob = scope.launch {
             _state.update { it.copy(isLoading = true, error = null, isEmpty = false) }
             
             when (val result = searchQuestionsUseCase(currentQuery)) {

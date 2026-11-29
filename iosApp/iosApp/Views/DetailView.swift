@@ -15,7 +15,8 @@ struct DetailView: View {
         self.onNavigateBack = onNavigateBack
         _viewModel = StateObject(wrappedValue: DetailViewModel(
             question: question,
-            getQuestionDetailUseCase: appComponent.getQuestionDetailUseCase
+            getQuestionDetailUseCase: appComponent.getQuestionDetailUseCase,
+            networkMonitor: appComponent.networkMonitor
         ))
     }
     

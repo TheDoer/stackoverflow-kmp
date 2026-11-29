@@ -37,11 +37,10 @@ fun createHttpClient(): HttpClient {
         install(Logging) {
             logger = object : Logger {
                 override fun log(message: String) {
-                    // Logging disabled in release builds
                     println("HTTP: $message")
                 }
             }
-            level = LogLevel.BODY
+            level = LogLevel.HEADERS
         }
         
         defaultRequest {

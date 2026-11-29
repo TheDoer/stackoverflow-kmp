@@ -8,9 +8,10 @@ class SearchViewModel: ObservableObject {
     private let stateMachine: SearchStateMachine
     private var stateTask: Task<Void, Never>?
     
-    init(searchQuestionsUseCase: SearchQuestionsUseCase) {
+    init(searchQuestionsUseCase: SearchQuestionsUseCase, networkMonitor: NetworkMonitor) {
         self.stateMachine = SearchStateMachine(
             searchQuestionsUseCase: searchQuestionsUseCase,
+            networkMonitor: networkMonitor,
             scope: ViewModelScope()
         )
         observeState()

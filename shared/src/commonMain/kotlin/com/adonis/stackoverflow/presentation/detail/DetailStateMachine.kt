@@ -2,8 +2,10 @@ package com.adonis.stackoverflow.presentation.detail
 
 import com.adonis.stackoverflow.domain.model.DataResult
 import com.adonis.stackoverflow.domain.model.Question
+import com.adonis.stackoverflow.domain.network.NetworkMonitor
 import com.adonis.stackoverflow.domain.usecase.GetQuestionDetailUseCase
 import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.Job
 import kotlinx.coroutines.flow.MutableSharedFlow
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharedFlow
@@ -16,6 +18,7 @@ import kotlinx.coroutines.launch
 class DetailStateMachine(
     private val question: Question,
     private val getQuestionDetailUseCase: GetQuestionDetailUseCase,
+    private val networkMonitor: NetworkMonitor,
     private val scope: CoroutineScope
 ) {
     private val _state = MutableStateFlow(DetailState.initial(question))
@@ -23,6 +26,8 @@ class DetailStateMachine(
     
     private val _effects = MutableSharedFlow<DetailEffect>()
     val effects: SharedFlow<DetailEffect> = _effects.asSharedFlow()
+    
+    private var loadJob: Job? = null
     
     fun onIntent(intent: DetailIntent) {
         when (intent) {
@@ -35,7 +40,13 @@ class DetailStateMachine(
     }
     
     private fun loadAnswers() {
-        scope.launch {
+        if (!networkMonitor.isCurrentlyConnected()) {
+            _state.update { it.copy(error = DetailError.NetworkUnavailable) }
+            return
+        }
+        
+        loadJob?.cancel()
+        loadJob = scope.launch {
             _state.update { it.copy(isLoading = true, error = null) }
             
             when (val result = getQuestionDetailUseCase(question.id)) {

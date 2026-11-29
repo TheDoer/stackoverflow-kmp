@@ -9,6 +9,7 @@ import io.ktor.client.request.get
 import io.ktor.client.request.parameter
 import io.ktor.http.isSuccess
 import kotlinx.io.IOException
+import kotlin.coroutines.cancellation.CancellationException
 
 interface StackOverflowApi {
     suspend fun searchQuestions(query: String, pageSize: Int = 20): DataResult<SearchResponseDto>
@@ -74,6 +75,8 @@ class StackOverflowApiImpl(
     private inline fun <T> safeApiCall(block: () -> DataResult<T>): DataResult<T> {
         return try {
             block()
+        } catch (e: CancellationException) {
+            throw e
         } catch (e: IOException) {
             DataResult.Error.NetworkUnavailable
         } catch (e: Exception) {

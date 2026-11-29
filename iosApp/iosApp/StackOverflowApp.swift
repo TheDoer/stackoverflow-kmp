@@ -6,7 +6,7 @@ struct StackOverflowApp: App {
     let appComponent: AppComponent
     
     init() {
-        appComponent = InjectAppComponent()
+        appComponent = InjectIosAppComponent()
     }
     
     var body: some Scene {
