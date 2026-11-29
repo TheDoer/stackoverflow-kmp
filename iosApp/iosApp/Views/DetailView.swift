@@ -43,13 +43,13 @@ struct DetailView: View {
                         .fontWeight(.semibold)
                 }
             }
-            .onChange(of: viewModel.uiState.errorMessage) { _, errorMessage in
-                if errorMessage == noInternetMessage {
+            .onChange(of: viewModel.uiState.errorMessage) { newValue in
+                if newValue == noInternetMessage {
                     showNetworkDialog = true
                 }
             }
-            .onChange(of: viewModel.shouldNavigateBack) { _, shouldNavigate in
-                if shouldNavigate {
+            .onChange(of: viewModel.shouldNavigateBack) { newValue in
+                if newValue {
                     onNavigateBack()
                 }
             }

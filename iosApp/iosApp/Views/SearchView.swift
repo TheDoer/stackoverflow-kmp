@@ -46,13 +46,13 @@ struct SearchView: View {
             }
         }
         .navigationBarTitleDisplayMode(.inline)
-        .onChange(of: viewModel.uiState.errorMessage) { _, errorMessage in
-            if errorMessage == noInternetMessage {
+        .onChange(of: viewModel.uiState.errorMessage) { newValue in
+            if newValue == noInternetMessage {
                 showNetworkDialog = true
             }
         }
-        .onChange(of: viewModel.selectedQuestion) { _, question in
-            if let question = question {
+        .onChange(of: viewModel.selectedQuestion) { newValue in
+            if let question = newValue {
                 onNavigateToDetail(question)
                 viewModel.clearSelectedQuestion()
             }

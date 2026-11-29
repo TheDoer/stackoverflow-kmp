@@ -3,10 +3,7 @@ import Shared
 
 @MainActor
 class SearchViewModel: ObservableObject {
-    @Published private(set) var uiState: SearchUiState = SearchUiState(
-        query: "",
-        questionsResult: UiStateDefault()
-    )
+    @Published private(set) var uiState: SearchUiState
     @Published private(set) var selectedQuestion: Question?
     
     private let stateHolder: SearchStateHolder
@@ -21,6 +18,8 @@ class SearchViewModel: ObservableObject {
             networkMonitor: networkMonitor,
             scope: scope
         )
+        // Get initial state from StateHolder
+        self.uiState = stateHolder.uiState.value
         observeState()
         observeNavigation()
     }

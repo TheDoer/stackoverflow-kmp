@@ -19,11 +19,8 @@ class DetailViewModel: ObservableObject {
             networkMonitor: networkMonitor,
             scope: scope
         )
-        self.uiState = DetailUiState(
-            question: question,
-            answersResult: UiStateDefault(),
-            sortOrder: .active
-        )
+        // Get initial state from StateHolder
+        self.uiState = stateHolder.uiState.value
         observeState()
         observeNavigation()
         stateHolder.loadAnswers()

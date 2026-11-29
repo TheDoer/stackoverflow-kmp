@@ -25,5 +25,5 @@ struct ContentView: View {
 }
 
 #Preview {
-    ContentView(appComponent: InjectAppComponent())
+    ContentView(appComponent: InjectIosAppComponent())
 }
