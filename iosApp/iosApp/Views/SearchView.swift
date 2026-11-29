@@ -22,8 +22,6 @@ struct SearchView: View {
             searchBar
             searchContent
         }
-        .navigationTitle("stackoverflow")
-        .navigationBarTitleDisplayMode(.inline)
         .toolbar {
             ToolbarItem(placement: .navigationBarLeading) {
                 Button(action: {}) {
@@ -31,7 +29,21 @@ struct SearchView: View {
                 }
                 .tint(.primary)
             }
+            ToolbarItem(placement: .principal) {
+                HStack(spacing: 4) {
+                    Image("stackoverflow_logo")
+                        .resizable()
+                        .scaledToFit()
+                        .frame(width: 24, height: 24)
+                    Text("stack")
+                        .font(.headline)
+                    Text("overflow")
+                        .font(.headline)
+                        .fontWeight(.bold)
+                }
+            }
         }
+        .navigationBarTitleDisplayMode(.inline)
         .onChange(of: viewModel.uiState.error) { _, error in
             if error is SearchError.NetworkUnavailable {
                 showNetworkDialog = true
@@ -73,10 +85,11 @@ struct SearchView: View {
             }
         }
         .padding(.horizontal, 12)
-        .padding(.vertical, 10)
+        .padding(.vertical, 12)
+        .background(Color(.systemBackground))
         .overlay(
             RoundedRectangle(cornerRadius: 4)
-                .stroke(Color.stackOverflowOrange, lineWidth: 1)
+                .stroke(Color.stackOverflowOrange, lineWidth: 2)
         )
         .padding(.horizontal, 16)
         .padding(.top, 8)
@@ -142,6 +155,7 @@ struct SearchView: View {
                     viewModel.selectQuestion(question)
                 }
                 .listRowInsets(EdgeInsets(top: 12, leading: 16, bottom: 12, trailing: 16))
+                .listRowSeparator(.visible)
         }
         .listStyle(.plain)
     }
@@ -156,15 +170,16 @@ struct QuestionRow: View {
                 Image(systemName: "checkmark")
                     .foregroundColor(Color.acceptedGreen)
                     .frame(width: 24)
+                    .padding(.top, 2)
             } else {
                 Spacer()
                     .frame(width: 24)
             }
             
             VStack(alignment: .leading, spacing: 4) {
-                Text(question.title)
+                (Text("Q: ").foregroundColor(Color.linkBlue) + 
+                 Text(question.title).foregroundColor(Color.linkBlue))
                     .font(.subheadline)
-                    .foregroundColor(Color.linkBlue)
                     .lineLimit(2)
                 
                 Text(question.bodyPreview)
@@ -172,7 +187,8 @@ struct QuestionRow: View {
                     .foregroundColor(.secondary)
                     .lineLimit(2)
                 
-                Text("asked \(question.askedDate) by \(question.author.displayName)")
+                (Text("asked \(question.askedDate) by ") +
+                 Text(question.author.displayName).foregroundColor(Color.linkBlue))
                     .font(.caption2)
                     .foregroundColor(.secondary)
             }

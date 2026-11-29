@@ -24,19 +24,15 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material.icons.filled.Check
-import androidx.compose.material.icons.filled.KeyboardArrowDown
-import androidx.compose.material.icons.filled.Menu
 import androidx.compose.material3.CircularProgressIndicator
-import androidx.compose.material3.DropdownMenu
-import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
-import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
 import androidx.compose.material3.TopAppBar
 import androidx.compose.material3.TopAppBarDefaults
 import androidx.compose.runtime.Composable
@@ -58,7 +54,8 @@ import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.role
 import androidx.compose.ui.semantics.semantics
-import androidx.compose.ui.semantics.stateDescription
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.unit.dp
 import coil3.compose.AsyncImage
 import com.adonis.stackoverflow.android.R
 import com.adonis.stackoverflow.android.ui.components.NoNetworkDialog
@@ -126,26 +123,28 @@ private fun DetailTopBar(onBackClick: () -> Unit) {
     TopAppBar(
         title = {
             Text(
-                text = stringResource(R.string.app_title),
-                style = MaterialTheme.typography.titleLarge,
+                text = stringResource(R.string.detail_title),
+                style = MaterialTheme.typography.titleMedium,
+                fontWeight = FontWeight.SemiBold,
                 color = MaterialTheme.colorScheme.onSurface,
                 modifier = Modifier.semantics { heading() }
             )
         },
         navigationIcon = {
-            IconButton(onClick = onBackClick) {
-                Icon(
-                    imageVector = Icons.AutoMirrored.Filled.ArrowBack,
-                    contentDescription = stringResource(R.string.cd_navigate_back)
-                )
-            }
-        },
-        actions = {
-            IconButton(onClick = { }) {
-                Icon(
-                    imageVector = Icons.Default.Menu,
-                    contentDescription = stringResource(R.string.cd_menu)
-                )
+            TextButton(onClick = onBackClick) {
+                Row(verticalAlignment = Alignment.CenterVertically) {
+                    Icon(
+                        imageVector = Icons.AutoMirrored.Filled.ArrowBack,
+                        contentDescription = null,
+                        modifier = Modifier.size(18.dp),
+                        tint = LinkBlue
+                    )
+                    Spacer(modifier = Modifier.width(4.dp))
+                    Text(
+                        text = stringResource(R.string.back),
+                        color = LinkBlue
+                    )
+                }
             }
         },
         colors = TopAppBarDefaults.topAppBarColors(
@@ -219,7 +218,7 @@ private fun DetailContent(
                 items(items = uiState.sortedAnswers, key = { it.id }) { answer ->
                     AnswerItem(answer = answer)
                     HorizontalDivider(
-                        modifier = Modifier.padding(vertical = Dimens.spacingSmall),
+                        modifier = Modifier.padding(vertical = Dimens.spacingMedium),
                         color = MaterialTheme.colorScheme.outlineVariant
                     )
                 }
@@ -234,46 +233,20 @@ private fun DetailContent(
 @Composable
 private fun QuestionHeader(question: Question, tags: ImmutableList<String>) {
     Column(modifier = Modifier.fillMaxWidth()) {
-        Spacer(modifier = Modifier.height(Dimens.spacingLarge))
+        Spacer(modifier = Modifier.height(Dimens.spacingMedium))
         
         Text(
             text = question.title,
             style = MaterialTheme.typography.titleLarge,
-            color = LinkBlue,
+            fontWeight = FontWeight.Bold,
+            color = MaterialTheme.colorScheme.onSurface,
             modifier = Modifier.semantics { heading() }
         )
         
-        Spacer(modifier = Modifier.height(Dimens.spacingSmall))
-        
-        Row(verticalAlignment = Alignment.CenterVertically) {
-            AsyncImage(
-                model = question.author.profileImageUrl,
-                contentDescription = null,
-                modifier = Modifier
-                    .size(Dimens.avatarSmall)
-                    .clip(CircleShape),
-                contentScale = ContentScale.Crop
-            )
-            Spacer(modifier = Modifier.width(Dimens.spacingSmall))
-            Text(
-                text = question.author.displayName,
-                style = MaterialTheme.typography.bodyMedium,
-                color = LinkBlue
-            )
-            question.author.reputation?.let { rep ->
-                Spacer(modifier = Modifier.width(Dimens.spacingSmall))
-                Text(
-                    text = formatReputation(rep),
-                    style = MaterialTheme.typography.bodySmall,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant
-                )
-            }
-        }
-        
-        Spacer(modifier = Modifier.height(Dimens.spacingSmall))
+        Spacer(modifier = Modifier.height(Dimens.spacingMedium))
         
         Text(
-            text = stringResource(R.string.asked_date, question.askedDate),
+            text = stringResource(R.string.question_metadata, question.viewCount),
             style = MaterialTheme.typography.labelSmall,
             color = MaterialTheme.colorScheme.onSurfaceVariant
         )
@@ -293,6 +266,44 @@ private fun QuestionHeader(question: Question, tags: ImmutableList<String>) {
         
         Spacer(modifier = Modifier.height(Dimens.spacingLarge))
         
+        Row(verticalAlignment = Alignment.CenterVertically) {
+            Text(
+                text = stringResource(R.string.asked_full, question.askedDate),
+                style = MaterialTheme.typography.labelSmall,
+                color = MaterialTheme.colorScheme.onSurfaceVariant
+            )
+        }
+        
+        Spacer(modifier = Modifier.height(Dimens.spacingSmall))
+        
+        Row(verticalAlignment = Alignment.CenterVertically) {
+            AsyncImage(
+                model = question.author.profileImageUrl,
+                contentDescription = null,
+                modifier = Modifier
+                    .size(Dimens.avatarMedium)
+                    .clip(CircleShape),
+                contentScale = ContentScale.Crop
+            )
+            Spacer(modifier = Modifier.width(Dimens.spacingSmall))
+            Column {
+                Text(
+                    text = question.author.displayName,
+                    style = MaterialTheme.typography.bodyMedium,
+                    color = LinkBlue
+                )
+                question.author.reputation?.let { rep ->
+                    Text(
+                        text = formatReputation(rep),
+                        style = MaterialTheme.typography.labelSmall,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant
+                    )
+                }
+            }
+        }
+        
+        Spacer(modifier = Modifier.height(Dimens.spacingLarge))
+        
         HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant)
     }
 }
@@ -301,13 +312,14 @@ private fun QuestionHeader(question: Question, tags: ImmutableList<String>) {
 private fun TagChip(tag: String) {
     Box(
         modifier = Modifier
-            .background(color = TagBackground, shape = RoundedCornerShape(Dimens.cornerRadiusSmall))
+            .background(color = StackOverflowOrange.copy(alpha = 0.15f), shape = RoundedCornerShape(Dimens.cornerRadiusSmall))
+            .border(1.dp, StackOverflowOrange.copy(alpha = 0.3f), RoundedCornerShape(Dimens.cornerRadiusSmall))
             .padding(horizontal = Dimens.spacingSmall, vertical = Dimens.spacingXSmall)
     ) {
         Text(
             text = tag,
             style = MaterialTheme.typography.labelSmall,
-            color = LinkBlue
+            color = StackOverflowOrange
         )
     }
 }
@@ -318,10 +330,6 @@ private fun AnswersSectionHeader(
     sortOrder: AnswerSortOrder,
     onSortOrderChange: (AnswerSortOrder) -> Unit
 ) {
-    var expanded by remember { mutableStateOf(false) }
-    val sortDescription = stringResource(R.string.cd_sort_dropdown)
-    val currentSortName = sortOrder.displayName()
-    
     Row(
         modifier = Modifier
             .fillMaxWidth()
@@ -332,44 +340,66 @@ private fun AnswersSectionHeader(
         Text(
             text = pluralStringResource(R.plurals.answers_header, answerCount, answerCount),
             style = MaterialTheme.typography.titleMedium,
+            fontWeight = FontWeight.Bold,
             modifier = Modifier.semantics { heading() }
         )
         
-        Box {
-            Row(
-                modifier = Modifier
-                    .semantics(mergeDescendants = true) {
-                        role = Role.DropdownList
-                        stateDescription = currentSortName
-                    }
-                    .clickable { expanded = true }
-                    .border(
-                        width = Dimens.borderWidth,
-                        color = MaterialTheme.colorScheme.outline,
-                        shape = RoundedCornerShape(Dimens.cornerRadiusSmall)
-                    )
-                    .padding(horizontal = Dimens.spacingMedium, vertical = Dimens.spacingSmall),
-                verticalAlignment = Alignment.CenterVertically
-            ) {
-                Text(text = currentSortName, style = MaterialTheme.typography.bodyMedium)
-                Spacer(modifier = Modifier.width(Dimens.spacingXSmall))
-                Icon(
-                    imageVector = Icons.Default.KeyboardArrowDown,
-                    contentDescription = null,
-                    modifier = Modifier.size(Dimens.iconSmall)
-                )
+        SegmentedControl(
+            options = AnswerSortOrder.entries,
+            selectedOption = sortOrder,
+            onOptionSelected = onSortOrderChange,
+            labelProvider = { it.displayName() }
+        )
+    }
+}
+
+@Composable
+private fun <T> SegmentedControl(
+    options: List<T>,
+    selectedOption: T,
+    onOptionSelected: (T) -> Unit,
+    labelProvider: @Composable (T) -> String
+) {
+    Row(
+        modifier = Modifier
+            .border(
+                width = 1.dp,
+                color = MaterialTheme.colorScheme.outline,
+                shape = RoundedCornerShape(Dimens.cornerRadiusSmall)
+            )
+    ) {
+        options.forEachIndexed { index, option ->
+            val isSelected = option == selectedOption
+            val backgroundColor = if (isSelected) {
+                MaterialTheme.colorScheme.onSurface
+            } else {
+                MaterialTheme.colorScheme.surface
+            }
+            val textColor = if (isSelected) {
+                MaterialTheme.colorScheme.surface
+            } else {
+                MaterialTheme.colorScheme.onSurface
             }
             
-            DropdownMenu(expanded = expanded, onDismissRequest = { expanded = false }) {
-                AnswerSortOrder.entries.forEach { option ->
-                    DropdownMenuItem(
-                        text = { Text(text = option.displayName()) },
-                        onClick = {
-                            onSortOrderChange(option)
-                            expanded = false
+            Box(
+                modifier = Modifier
+                    .background(
+                        color = backgroundColor,
+                        shape = when (index) {
+                            0 -> RoundedCornerShape(topStart = Dimens.cornerRadiusSmall, bottomStart = Dimens.cornerRadiusSmall)
+                            options.lastIndex -> RoundedCornerShape(topEnd = Dimens.cornerRadiusSmall, bottomEnd = Dimens.cornerRadiusSmall)
+                            else -> RoundedCornerShape(0.dp)
                         }
                     )
-                }
+                    .clickable { onOptionSelected(option) }
+                    .padding(horizontal = Dimens.spacingMedium, vertical = Dimens.spacingSmall),
+                contentAlignment = Alignment.Center
+            ) {
+                Text(
+                    text = labelProvider(option),
+                    style = MaterialTheme.typography.labelMedium,
+                    color = textColor
+                )
             }
         }
     }
@@ -381,22 +411,57 @@ private fun AnswerItem(answer: Answer) {
     val votesText = pluralStringResource(R.plurals.votes_count, answer.voteCount, answer.voteCount)
     val answerDescription = "${acceptedText}Answer by ${answer.author.displayName}. $votesText"
     
-    Column(
+    Row(
         modifier = Modifier
             .fillMaxWidth()
             .semantics { contentDescription = answerDescription }
     ) {
-        Row(
-            modifier = Modifier.fillMaxWidth(),
-            horizontalArrangement = Arrangement.SpaceBetween,
-            verticalAlignment = Alignment.CenterVertically
+        Column(
+            horizontalAlignment = Alignment.CenterHorizontally,
+            modifier = Modifier
+                .padding(end = Dimens.spacingMedium)
+                .clearAndSetSemantics { }
         ) {
+            Text(
+                text = answer.voteCount.toString(),
+                style = MaterialTheme.typography.titleMedium,
+                fontWeight = FontWeight.Bold
+            )
+            Text(
+                text = "Votes",
+                style = MaterialTheme.typography.labelSmall,
+                color = MaterialTheme.colorScheme.onSurfaceVariant
+            )
+            if (answer.isAccepted) {
+                Spacer(modifier = Modifier.height(Dimens.spacingSmall))
+                Icon(
+                    imageVector = Icons.Default.Check,
+                    contentDescription = null,
+                    tint = AcceptedGreen,
+                    modifier = Modifier.size(Dimens.iconMedium)
+                )
+            }
+        }
+        
+        Column(modifier = Modifier.weight(1f)) {
+            HtmlText(html = answer.bodyHtml, modifier = Modifier.fillMaxWidth())
+            
+            Spacer(modifier = Modifier.height(Dimens.spacingMedium))
+            
+            Text(
+                text = stringResource(R.string.answered_full, answer.createdDate),
+                style = MaterialTheme.typography.labelSmall,
+                color = MaterialTheme.colorScheme.onSurfaceVariant
+            )
+            
+            Spacer(modifier = Modifier.height(Dimens.spacingSmall))
+            
             Row(verticalAlignment = Alignment.CenterVertically) {
                 AsyncImage(
                     model = answer.author.profileImageUrl,
                     contentDescription = null,
                     modifier = Modifier
-                        .size(Dimens.avatarMedium)
+                        .size(Dimens.avatarSmall)
                         .clip(CircleShape),
                     contentScale = ContentScale.Crop
                 )
@@ -404,7 +469,7 @@ private fun AnswerItem(answer: Answer) {
                 Column {
                     Text(
                         text = answer.author.displayName,
-                        style = MaterialTheme.typography.bodyMedium,
+                        style = MaterialTheme.typography.bodySmall,
                         color = LinkBlue
                     )
                     answer.author.reputation?.let { rep ->
@@ -416,48 +481,7 @@ private fun AnswerItem(answer: Answer) {
                     }
                 }
             }
-            
-            if (answer.isAccepted) {
-                Row(
-                    verticalAlignment = Alignment.CenterVertically,
-                    modifier = Modifier.clearAndSetSemantics { }
-                ) {
-                    Icon(
-                        imageVector = Icons.Default.Check,
-                        contentDescription = null,
-                        tint = AcceptedGreen,
-                        modifier = Modifier.size(Dimens.iconSmall)
-                    )
-                    Spacer(modifier = Modifier.width(Dimens.spacingXSmall))
-                    Text(
-                        text = stringResource(R.string.accepted),
-                        style = MaterialTheme.typography.labelMedium,
-                        color = AcceptedGreen
-                    )
-                }
-            }
         }
-        
-        Spacer(modifier = Modifier.height(Dimens.spacingSmall))
-        
-        Text(
-            text = stringResource(R.string.answered_date, answer.createdDate),
-            style = MaterialTheme.typography.labelSmall,
-            color = MaterialTheme.colorScheme.onSurfaceVariant
-        )
-        
-        Spacer(modifier = Modifier.height(Dimens.spacingMedium))
-        
-        HtmlText(html = answer.bodyHtml, modifier = Modifier.fillMaxWidth())
-        
-        Spacer(modifier = Modifier.height(Dimens.spacingMedium))
-        
-        Text(
-            text = votesText,
-            style = MaterialTheme.typography.labelMedium,
-            color = MaterialTheme.colorScheme.onSurfaceVariant,
-            modifier = Modifier.clearAndSetSemantics { }
-        )
     }
 }
 
