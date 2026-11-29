@@ -6,10 +6,11 @@ class DetailViewModel: ObservableObject {
     @Published private(set) var state: DetailState
     
     private let stateMachine: DetailStateMachine
+    private let scope: ViewModelScope
     private var stateTask: Task<Void, Never>?
     
     init(question: Question, getQuestionDetailUseCase: GetQuestionDetailUseCase, networkMonitor: NetworkMonitor) {
-        let scope = ViewModelScope()
+        self.scope = ViewModelScope()
         self.stateMachine = DetailStateMachine(
             question: question,
             getQuestionDetailUseCase: getQuestionDetailUseCase,
@@ -23,6 +24,7 @@ class DetailViewModel: ObservableObject {
     
     deinit {
         stateTask?.cancel()
+        scope.cancel()
     }
     
     func onIntent(intent: DetailIntent) {

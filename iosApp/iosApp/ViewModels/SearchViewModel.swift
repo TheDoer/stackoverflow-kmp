@@ -6,19 +6,22 @@ class SearchViewModel: ObservableObject {
     @Published private(set) var state: SearchState = SearchState.companion.Initial
     
     private let stateMachine: SearchStateMachine
+    private let scope: ViewModelScope
     private var stateTask: Task<Void, Never>?
     
     init(searchQuestionsUseCase: SearchQuestionsUseCase, networkMonitor: NetworkMonitor) {
+        self.scope = ViewModelScope()
         self.stateMachine = SearchStateMachine(
             searchQuestionsUseCase: searchQuestionsUseCase,
             networkMonitor: networkMonitor,
-            scope: ViewModelScope()
+            scope: scope
         )
         observeState()
     }
     
     deinit {
         stateTask?.cancel()
+        scope.cancel()
     }
     
     func onIntent(intent: SearchIntent) {
