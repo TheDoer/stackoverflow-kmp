@@ -44,8 +44,13 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.heading
+import androidx.compose.ui.semantics.role
 import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.semantics.stateDescription
 import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.style.TextOverflow
 import com.adonis.stackoverflow.android.R
@@ -128,7 +133,8 @@ private fun SearchTopBar() {
             Text(
                 text = stringResource(R.string.app_title),
                 style = MaterialTheme.typography.titleLarge,
-                color = MaterialTheme.colorScheme.onSurface
+                color = MaterialTheme.colorScheme.onSurface,
+                modifier = Modifier.semantics { heading() }
             )
         },
         navigationIcon = {
@@ -151,13 +157,10 @@ private fun SearchBar(
     onQueryChange: (String) -> Unit,
     onSearch: () -> Unit
 ) {
-    val searchDescription = stringResource(R.string.cd_search)
     OutlinedTextField(
         value = query,
         onValueChange = onQueryChange,
-        modifier = Modifier
-            .fillMaxWidth()
-            .semantics { contentDescription = searchDescription },
+        modifier = Modifier.fillMaxWidth(),
         placeholder = { Text(text = stringResource(R.string.search_hint)) },
         leadingIcon = {
             Icon(
@@ -220,7 +223,8 @@ private fun SearchContent(
                 Column(horizontalAlignment = Alignment.CenterHorizontally) {
                     Text(
                         text = stringResource(R.string.search_empty_title),
-                        style = MaterialTheme.typography.titleMedium
+                        style = MaterialTheme.typography.titleMedium,
+                        modifier = Modifier.semantics { heading() }
                     )
                     Spacer(modifier = Modifier.height(Dimens.spacingSmall))
                     Text(
@@ -261,9 +265,24 @@ private fun QuestionListItem(
     question: Question,
     onClick: () -> Unit
 ) {
+    val acceptedText = if (question.hasAcceptedAnswer) {
+        stringResource(R.string.cd_accepted_answer) + ". "
+    } else ""
+    val statsText = stringResource(
+        R.string.cd_question_stats,
+        question.answerCount,
+        question.voteCount,
+        question.viewCount
+    )
+    val fullDescription = "$acceptedText${question.title}. $statsText"
+    
     Row(
         modifier = Modifier
             .fillMaxWidth()
+            .semantics(mergeDescendants = true) {
+                contentDescription = fullDescription
+                role = Role.Button
+            }
             .clickable(onClick = onClick)
             .padding(vertical = Dimens.listItemVerticalPadding),
         verticalAlignment = Alignment.Top
@@ -271,7 +290,7 @@ private fun QuestionListItem(
         if (question.hasAcceptedAnswer) {
             Icon(
                 imageVector = Icons.Default.Check,
-                contentDescription = stringResource(R.string.cd_accepted_answer),
+                contentDescription = null,
                 tint = AcceptedGreen,
                 modifier = Modifier.size(Dimens.iconMedium)
             )
@@ -311,7 +330,10 @@ private fun QuestionListItem(
         
         Spacer(modifier = Modifier.width(Dimens.spacingSmall))
         
-        Column(horizontalAlignment = Alignment.End) {
+        Column(
+            horizontalAlignment = Alignment.End,
+            modifier = Modifier.clearAndSetSemantics { }
+        ) {
             Text(
                 text = pluralStringResource(R.plurals.answers_count, question.answerCount, question.answerCount),
                 style = MaterialTheme.typography.labelSmall
@@ -330,7 +352,7 @@ private fun QuestionListItem(
         
         Icon(
             imageVector = Icons.Default.ChevronRight,
-            contentDescription = stringResource(R.string.cd_navigate_to_detail),
+            contentDescription = null,
             tint = MaterialTheme.colorScheme.onSurfaceVariant,
             modifier = Modifier.size(Dimens.iconMedium)
         )

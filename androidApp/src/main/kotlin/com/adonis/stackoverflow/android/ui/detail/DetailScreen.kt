@@ -40,7 +40,6 @@ import androidx.compose.material3.Text
 import androidx.compose.material3.TopAppBar
 import androidx.compose.material3.TopAppBarDefaults
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.Immutable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
@@ -53,8 +52,13 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.heading
+import androidx.compose.ui.semantics.role
 import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.semantics.stateDescription
 import coil3.compose.AsyncImage
 import com.adonis.stackoverflow.android.R
 import com.adonis.stackoverflow.android.ui.components.NoNetworkDialog
@@ -128,7 +132,8 @@ private fun DetailTopBar(onBackClick: () -> Unit) {
             Text(
                 text = stringResource(R.string.app_title),
                 style = MaterialTheme.typography.titleLarge,
-                color = MaterialTheme.colorScheme.onSurface
+                color = MaterialTheme.colorScheme.onSurface,
+                modifier = Modifier.semantics { heading() }
             )
         },
         navigationIcon = {
@@ -238,7 +243,8 @@ private fun QuestionHeader(question: Question, tags: ImmutableList<String>) {
         Text(
             text = question.title,
             style = MaterialTheme.typography.titleLarge,
-            color = LinkBlue
+            color = LinkBlue,
+            modifier = Modifier.semantics { heading() }
         )
         
         Spacer(modifier = Modifier.height(Dimens.spacingSmall))
@@ -246,7 +252,7 @@ private fun QuestionHeader(question: Question, tags: ImmutableList<String>) {
         Row(verticalAlignment = Alignment.CenterVertically) {
             AsyncImage(
                 model = question.author.profileImageUrl,
-                contentDescription = stringResource(R.string.cd_user_avatar, question.author.displayName),
+                contentDescription = null,
                 modifier = Modifier
                     .size(Dimens.avatarSmall)
                     .clip(CircleShape),
@@ -317,6 +323,8 @@ private fun AnswersSectionHeader(
     onSortOrderChange: (AnswerSortOrder) -> Unit
 ) {
     var expanded by remember { mutableStateOf(false) }
+    val sortDescription = stringResource(R.string.cd_sort_dropdown)
+    val currentSortName = sortOrder.displayName()
     
     Row(
         modifier = Modifier
@@ -327,12 +335,17 @@ private fun AnswersSectionHeader(
     ) {
         Text(
             text = pluralStringResource(R.plurals.answers_header, answerCount, answerCount),
-            style = MaterialTheme.typography.titleMedium
+            style = MaterialTheme.typography.titleMedium,
+            modifier = Modifier.semantics { heading() }
         )
         
         Box {
             Row(
                 modifier = Modifier
+                    .semantics(mergeDescendants = true) {
+                        role = Role.DropdownList
+                        stateDescription = currentSortName
+                    }
                     .clickable { expanded = true }
                     .border(
                         width = Dimens.borderWidth,
@@ -342,11 +355,11 @@ private fun AnswersSectionHeader(
                     .padding(horizontal = Dimens.spacingMedium, vertical = Dimens.spacingSmall),
                 verticalAlignment = Alignment.CenterVertically
             ) {
-                Text(text = sortOrder.displayName(), style = MaterialTheme.typography.bodyMedium)
+                Text(text = currentSortName, style = MaterialTheme.typography.bodyMedium)
                 Spacer(modifier = Modifier.width(Dimens.spacingXSmall))
                 Icon(
                     imageVector = Icons.Default.KeyboardArrowDown,
-                    contentDescription = stringResource(R.string.cd_sort_dropdown),
+                    contentDescription = null,
                     modifier = Modifier.size(Dimens.iconSmall)
                 )
             }
@@ -368,7 +381,15 @@ private fun AnswersSectionHeader(
 
 @Composable
 private fun AnswerItem(answer: Answer) {
-    Column(modifier = Modifier.fillMaxWidth()) {
+    val acceptedText = if (answer.isAccepted) stringResource(R.string.accepted) + ". " else ""
+    val votesText = pluralStringResource(R.plurals.votes_count, answer.voteCount, answer.voteCount)
+    val answerDescription = "${acceptedText}Answer by ${answer.author.displayName}. $votesText"
+    
+    Column(
+        modifier = Modifier
+            .fillMaxWidth()
+            .semantics { contentDescription = answerDescription }
+    ) {
         Row(
             modifier = Modifier.fillMaxWidth(),
             horizontalArrangement = Arrangement.SpaceBetween,
@@ -377,7 +398,7 @@ private fun AnswerItem(answer: Answer) {
             Row(verticalAlignment = Alignment.CenterVertically) {
                 AsyncImage(
                     model = answer.author.profileImageUrl,
-                    contentDescription = stringResource(R.string.cd_user_avatar, answer.author.displayName),
+                    contentDescription = null,
                     modifier = Modifier
                         .size(Dimens.avatarMedium)
                         .clip(CircleShape),
@@ -401,10 +422,13 @@ private fun AnswerItem(answer: Answer) {
             }
             
             if (answer.isAccepted) {
-                Row(verticalAlignment = Alignment.CenterVertically) {
+                Row(
+                    verticalAlignment = Alignment.CenterVertically,
+                    modifier = Modifier.clearAndSetSemantics { }
+                ) {
                     Icon(
                         imageVector = Icons.Default.Check,
-                        contentDescription = stringResource(R.string.cd_accepted_answer),
+                        contentDescription = null,
                         tint = AcceptedGreen,
                         modifier = Modifier.size(Dimens.iconSmall)
                     )
@@ -433,9 +457,10 @@ private fun AnswerItem(answer: Answer) {
         Spacer(modifier = Modifier.height(Dimens.spacingMedium))
         
         Text(
-            text = pluralStringResource(R.plurals.votes_count, answer.voteCount, answer.voteCount),
+            text = votesText,
             style = MaterialTheme.typography.labelMedium,
-            color = MaterialTheme.colorScheme.onSurfaceVariant
+            color = MaterialTheme.colorScheme.onSurfaceVariant,
+            modifier = Modifier.clearAndSetSemantics { }
         )
     }
 }
