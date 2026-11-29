@@ -26,7 +26,7 @@ class StackOverflowApiImpl(
     
     override suspend fun searchQuestions(query: String, pageSize: Int): DataResult<SearchResponseDto> {
         return safeApiCall {
-            val response = client.get("/2.2/search/advanced") {
+            val response = client.get("/2.3/search/advanced") {
                 parameter("pagesize", pageSize)
                 parameter("order", "desc")
                 parameter("sort", "activity")
@@ -36,7 +36,12 @@ class StackOverflowApiImpl(
             }
             
             if (response.status.isSuccess()) {
-                DataResult.Success(response.body<SearchResponseDto>())
+                val body = response.body<SearchResponseDto>()
+                if (body.errorId != null) {
+                    DataResult.Error.ApiError(body.errorMessage ?: "Unknown API error")
+                } else {
+                    DataResult.Success(body)
+                }
             } else {
                 DataResult.Error.HttpError(response.status.value, response.status.description)
             }
@@ -45,7 +50,7 @@ class StackOverflowApiImpl(
     
     override suspend fun getQuestionAnswers(questionId: Int, pageSize: Int): DataResult<AnswersResponseDto> {
         return safeApiCall {
-            val response = client.get("/2.2/questions/$questionId/answers") {
+            val response = client.get("/2.3/questions/$questionId/answers") {
                 parameter("pagesize", pageSize)
                 parameter("order", "desc")
                 parameter("sort", "activity")
@@ -54,7 +59,12 @@ class StackOverflowApiImpl(
             }
             
             if (response.status.isSuccess()) {
-                DataResult.Success(response.body<AnswersResponseDto>())
+                val body = response.body<AnswersResponseDto>()
+                if (body.errorId != null) {
+                    DataResult.Error.ApiError(body.errorMessage ?: "Unknown API error")
+                } else {
+                    DataResult.Success(body)
+                }
             } else {
                 DataResult.Error.HttpError(response.status.value, response.status.description)
             }

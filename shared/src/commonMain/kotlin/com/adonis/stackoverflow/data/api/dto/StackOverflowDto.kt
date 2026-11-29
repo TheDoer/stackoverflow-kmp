@@ -8,7 +8,11 @@ data class SearchResponseDto(
     val items: List<QuestionDto> = emptyList(),
     @SerialName("has_more") val hasMore: Boolean = false,
     @SerialName("quota_max") val quotaMax: Int = 0,
-    @SerialName("quota_remaining") val quotaRemaining: Int = 0
+    @SerialName("quota_remaining") val quotaRemaining: Int = 0,
+    @SerialName("backoff") val backoff: Int? = null,
+    @SerialName("error_id") val errorId: Int? = null,
+    @SerialName("error_name") val errorName: String? = null,
+    @SerialName("error_message") val errorMessage: String? = null
 )
 
 @Serializable
@@ -16,7 +20,11 @@ data class AnswersResponseDto(
     val items: List<AnswerDto> = emptyList(),
     @SerialName("has_more") val hasMore: Boolean = false,
     @SerialName("quota_max") val quotaMax: Int = 0,
-    @SerialName("quota_remaining") val quotaRemaining: Int = 0
+    @SerialName("quota_remaining") val quotaRemaining: Int = 0,
+    @SerialName("backoff") val backoff: Int? = null,
+    @SerialName("error_id") val errorId: Int? = null,
+    @SerialName("error_name") val errorName: String? = null,
+    @SerialName("error_message") val errorMessage: String? = null
 )
 
 @Serializable

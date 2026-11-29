@@ -4,6 +4,7 @@ plugins {
     alias(libs.plugins.kotlin.multiplatform)
     alias(libs.plugins.android.library)
     alias(libs.plugins.kotlin.serialization)
+    alias(libs.plugins.ksp)
     alias(libs.plugins.skie)
 }
 
@@ -41,6 +42,9 @@ kotlin {
             implementation(libs.ktor.client.content.negotiation)
             implementation(libs.ktor.serialization.kotlinx.json)
             implementation(libs.ktor.client.logging)
+            
+            // DI - kotlin-inject runtime
+            implementation(libs.kotlin.inject.runtime)
         }
         
         commonTest.dependencies {
@@ -75,9 +79,17 @@ android {
     }
 }
 
+// KSP configuration for kotlin-inject
+dependencies {
+    add("kspCommonMainMetadata", libs.kotlin.inject.compiler)
+    add("kspAndroid", libs.kotlin.inject.compiler)
+    add("kspIosX64", libs.kotlin.inject.compiler)
+    add("kspIosArm64", libs.kotlin.inject.compiler)
+    add("kspIosSimulatorArm64", libs.kotlin.inject.compiler)
+}
+
 skie {
     features {
-        // Enable Flow interop for Swift
         enableSwiftUIObservingPreview = true
         coroutinesInterop.set(true)
     }
