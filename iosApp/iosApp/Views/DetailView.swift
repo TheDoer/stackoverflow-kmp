@@ -110,7 +110,7 @@ struct DetailView: View {
                 .font(.caption)
                 .foregroundColor(.secondary)
             
-            Text(htmlToPlainText(question.bodyHtml))
+            Text(question.bodyHtml.htmlStripped)
                 .font(.body)
             
             tagsView
@@ -134,7 +134,7 @@ struct DetailView: View {
                         .foregroundColor(Color.linkBlue)
                     
                     if let rep = question.author.reputation {
-                        Text(formatReputation(Int(truncating: rep)))
+                        Text(Int(truncating: rep).formattedReputation)
                             .font(.caption)
                             .foregroundColor(.secondary)
                     }
@@ -182,27 +182,6 @@ struct DetailView: View {
                 Divider()
             }
         }
-    }
-    
-    private func formatReputation(_ rep: Int) -> String {
-        if rep >= 1_000_000 {
-            return "\(rep / 1_000_000)m"
-        } else if rep >= 1_000 {
-            return "\(rep / 1_000)k"
-        }
-        return "\(rep)"
-    }
-    
-    private func htmlToPlainText(_ html: String) -> String {
-        guard let data = html.data(using: .utf8),
-              let attributedString = try? NSAttributedString(
-                data: data,
-                options: [.documentType: NSAttributedString.DocumentType.html],
-                documentAttributes: nil
-              ) else {
-            return html
-        }
-        return attributedString.string.trimmingCharacters(in: .whitespacesAndNewlines)
     }
 }
 
@@ -265,7 +244,7 @@ struct AnswerRow: View {
             .frame(width: 50)
             
             VStack(alignment: .leading, spacing: 12) {
-                Text(htmlToPlainText(answer.bodyHtml))
+                Text(answer.bodyHtml.htmlStripped)
                     .font(.body)
                 
                 Text("Answered \(answer.createdDate)")
@@ -287,7 +266,7 @@ struct AnswerRow: View {
                             .foregroundColor(Color.linkBlue)
                         
                         if let rep = answer.author.reputation {
-                            Text(formatReputation(Int(truncating: rep)))
+                            Text(Int(truncating: rep).formattedReputation)
                                 .font(.caption2)
                                 .foregroundColor(.secondary)
                         }
@@ -296,27 +275,6 @@ struct AnswerRow: View {
             }
         }
         .padding(.vertical, 8)
-    }
-    
-    private func formatReputation(_ rep: Int) -> String {
-        if rep >= 1_000_000 {
-            return "\(rep / 1_000_000)m"
-        } else if rep >= 1_000 {
-            return "\(rep / 1_000)k"
-        }
-        return "\(rep)"
-    }
-    
-    private func htmlToPlainText(_ html: String) -> String {
-        guard let data = html.data(using: .utf8),
-              let attributedString = try? NSAttributedString(
-                data: data,
-                options: [.documentType: NSAttributedString.DocumentType.html],
-                documentAttributes: nil
-              ) else {
-            return html
-        }
-        return attributedString.string.trimmingCharacters(in: .whitespacesAndNewlines)
     }
 }
 
