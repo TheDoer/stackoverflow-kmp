@@ -25,26 +25,10 @@ data class DetailUiState(
             
             return accepted + sortedOthers
         }
-    
-    companion object {
-        fun initial(question: Question) = DetailUiState(question = question)
-    }
 }
 
 enum class AnswerSortOrder {
     ACTIVE, OLDEST, VOTES
-}
-
-sealed interface DetailIntent {
-    data object LoadAnswers : DetailIntent
-    data class ChangeSortOrder(val sortOrder: AnswerSortOrder) : DetailIntent
-    data object Retry : DetailIntent
-    data object ClearError : DetailIntent
-    data object NavigateBack : DetailIntent
-}
-
-sealed interface DetailEffect {
-    data object NavigateBack : DetailEffect
 }
 
 sealed interface DetailError {

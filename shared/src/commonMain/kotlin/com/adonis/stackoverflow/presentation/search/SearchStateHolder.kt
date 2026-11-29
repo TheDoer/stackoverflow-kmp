@@ -15,34 +15,24 @@ import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 
-class SearchStateMachine(
+class SearchStateHolder(
     private val searchQuestionsUseCase: SearchQuestionsUseCase,
     private val networkMonitor: NetworkMonitor,
     private val scope: CoroutineScope
 ) {
-    private val _uiState = MutableStateFlow(SearchUiState.Initial)
+    private val _uiState = MutableStateFlow(SearchUiState())
     val uiState: StateFlow<SearchUiState> = _uiState.asStateFlow()
     
-    private val _effects = MutableSharedFlow<SearchEffect>()
-    val effects: SharedFlow<SearchEffect> = _effects.asSharedFlow()
+    private val _navigateToDetail = MutableSharedFlow<Question>()
+    val navigateToDetail: SharedFlow<Question> = _navigateToDetail.asSharedFlow()
     
     private var searchJob: Job? = null
     
-    fun onIntent(intent: SearchIntent) {
-        when (intent) {
-            is SearchIntent.UpdateQuery -> handleUpdateQuery(intent.query)
-            is SearchIntent.Search -> handleSearch()
-            is SearchIntent.Retry -> handleSearch()
-            is SearchIntent.ClearError -> handleClearError()
-            is SearchIntent.SelectQuestion -> handleSelectQuestion(intent.question)
-        }
-    }
-    
-    private fun handleUpdateQuery(query: String) {
+    fun updateQuery(query: String) {
         _uiState.update { it.copy(query = query) }
     }
     
-    private fun handleSearch() {
+    fun search() {
         val currentQuery = _uiState.value.query
         if (currentQuery.isBlank()) return
         
@@ -77,13 +67,15 @@ class SearchStateMachine(
         }
     }
     
-    private fun handleClearError() {
+    fun retry() = search()
+    
+    fun clearError() {
         _uiState.update { it.copy(error = null) }
     }
     
-    private fun handleSelectQuestion(question: Question) {
+    fun selectQuestion(question: Question) {
         scope.launch {
-            _effects.emit(SearchEffect.NavigateToDetail(question))
+            _navigateToDetail.emit(question)
         }
     }
     

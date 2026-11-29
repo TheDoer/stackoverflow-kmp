@@ -2,12 +2,11 @@ package com.adonis.stackoverflow.android.ui.search
 
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
+import com.adonis.stackoverflow.domain.model.Question
 import com.adonis.stackoverflow.domain.network.NetworkMonitor
 import com.adonis.stackoverflow.domain.usecase.SearchQuestionsUseCase
-import com.adonis.stackoverflow.presentation.search.SearchEffect
-import com.adonis.stackoverflow.presentation.search.SearchIntent
+import com.adonis.stackoverflow.presentation.search.SearchStateHolder
 import com.adonis.stackoverflow.presentation.search.SearchUiState
-import com.adonis.stackoverflow.presentation.search.SearchStateMachine
 import kotlinx.coroutines.flow.SharedFlow
 import kotlinx.coroutines.flow.StateFlow
 
@@ -16,16 +15,18 @@ class SearchViewModel(
     networkMonitor: NetworkMonitor
 ) : ViewModel() {
     
-    private val stateMachine = SearchStateMachine(
+    private val stateHolder = SearchStateHolder(
         searchQuestionsUseCase = searchQuestionsUseCase,
         networkMonitor = networkMonitor,
         scope = viewModelScope
     )
     
-    val uiState: StateFlow<SearchUiState> = stateMachine.uiState
-    val effects: SharedFlow<SearchEffect> = stateMachine.effects
+    val uiState: StateFlow<SearchUiState> = stateHolder.uiState
+    val navigateToDetail: SharedFlow<Question> = stateHolder.navigateToDetail
     
-    fun onIntent(intent: SearchIntent) {
-        stateMachine.onIntent(intent)
-    }
+    fun updateQuery(query: String) = stateHolder.updateQuery(query)
+    fun search() = stateHolder.search()
+    fun retry() = stateHolder.retry()
+    fun clearError() = stateHolder.clearError()
+    fun selectQuestion(question: Question) = stateHolder.selectQuestion(question)
 }

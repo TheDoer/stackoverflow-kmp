@@ -44,24 +44,22 @@ struct DetailView: View {
                     showNetworkDialog = true
                 }
             }
+            .onChange(of: viewModel.shouldNavigateBack) { _, shouldNavigate in
+                if shouldNavigate {
+                    onNavigateBack()
+                }
+            }
             .sheet(isPresented: $showNetworkDialog) {
                 NoNetworkDialog(
                     onDismiss: {
                         showNetworkDialog = false
-                        viewModel.onIntent(intent: DetailIntent.ClearError())
+                        viewModel.clearError()
                     },
                     onRetry: {
-                        viewModel.onIntent(intent: DetailIntent.Retry())
+                        viewModel.retry()
                     }
                 )
                 .presentationDetents([.medium])
-            }
-            .task {
-                await viewModel.observeEffects { effect in
-                    if effect is DetailEffect.NavigateBack {
-                        onNavigateBack()
-                    }
-                }
             }
     }
     
@@ -105,7 +103,7 @@ struct DetailView: View {
                 }
             }
             Button("Retry") {
-                viewModel.onIntent(intent: DetailIntent.Retry())
+                viewModel.retry()
             }
             .buttonStyle(.bordered)
         }
@@ -173,13 +171,13 @@ struct DetailView: View {
                 
                 Menu {
                     Button("Active") {
-                        viewModel.onIntent(intent: DetailIntent.ChangeSortOrder(sortOrder: .active))
+                        viewModel.changeSortOrder(.active)
                     }
                     Button("Oldest") {
-                        viewModel.onIntent(intent: DetailIntent.ChangeSortOrder(sortOrder: .oldest))
+                        viewModel.changeSortOrder(.oldest)
                     }
                     Button("Votes") {
-                        viewModel.onIntent(intent: DetailIntent.ChangeSortOrder(sortOrder: .votes))
+                        viewModel.changeSortOrder(.votes)
                     }
                 } label: {
                     HStack {

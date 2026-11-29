@@ -15,31 +15,21 @@ import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 
-class DetailStateMachine(
+class DetailStateHolder(
     private val question: Question,
     private val getQuestionDetailUseCase: GetQuestionDetailUseCase,
     private val networkMonitor: NetworkMonitor,
     private val scope: CoroutineScope
 ) {
-    private val _uiState = MutableStateFlow(DetailUiState.initial(question))
+    private val _uiState = MutableStateFlow(DetailUiState(question = question))
     val uiState: StateFlow<DetailUiState> = _uiState.asStateFlow()
     
-    private val _effects = MutableSharedFlow<DetailEffect>()
-    val effects: SharedFlow<DetailEffect> = _effects.asSharedFlow()
+    private val _onNavigateBack = MutableSharedFlow<Unit>()
+    val onNavigateBack: SharedFlow<Unit> = _onNavigateBack.asSharedFlow()
     
     private var loadJob: Job? = null
     
-    fun onIntent(intent: DetailIntent) {
-        when (intent) {
-            is DetailIntent.LoadAnswers -> loadAnswers()
-            is DetailIntent.ChangeSortOrder -> handleChangeSortOrder(intent.sortOrder)
-            is DetailIntent.Retry -> loadAnswers()
-            is DetailIntent.ClearError -> handleClearError()
-            is DetailIntent.NavigateBack -> handleNavigateBack()
-        }
-    }
-    
-    private fun loadAnswers() {
+    fun loadAnswers() {
         if (!networkMonitor.isCurrentlyConnected()) {
             _uiState.update { it.copy(error = DetailError.NetworkUnavailable) }
             return
@@ -70,17 +60,19 @@ class DetailStateMachine(
         }
     }
     
-    private fun handleChangeSortOrder(sortOrder: AnswerSortOrder) {
+    fun retry() = loadAnswers()
+    
+    fun changeSortOrder(sortOrder: AnswerSortOrder) {
         _uiState.update { it.copy(sortOrder = sortOrder) }
     }
     
-    private fun handleClearError() {
+    fun clearError() {
         _uiState.update { it.copy(error = null) }
     }
     
-    private fun handleNavigateBack() {
+    fun navigateBack() {
         scope.launch {
-            _effects.emit(DetailEffect.NavigateBack)
+            _onNavigateBack.emit(Unit)
         }
     }
     
