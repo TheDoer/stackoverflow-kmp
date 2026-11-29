@@ -5,10 +5,9 @@ import androidx.lifecycle.viewModelScope
 import com.adonis.stackoverflow.domain.model.Question
 import com.adonis.stackoverflow.domain.network.NetworkMonitor
 import com.adonis.stackoverflow.domain.usecase.GetQuestionDetailUseCase
-import com.adonis.stackoverflow.presentation.detail.DetailEffect
-import com.adonis.stackoverflow.presentation.detail.DetailIntent
+import com.adonis.stackoverflow.presentation.detail.AnswerSortOrder
+import com.adonis.stackoverflow.presentation.detail.DetailStateHolder
 import com.adonis.stackoverflow.presentation.detail.DetailUiState
-import com.adonis.stackoverflow.presentation.detail.DetailStateMachine
 import kotlinx.coroutines.flow.SharedFlow
 import kotlinx.coroutines.flow.StateFlow
 
@@ -18,21 +17,23 @@ class DetailViewModel(
     networkMonitor: NetworkMonitor
 ) : ViewModel() {
     
-    private val stateMachine = DetailStateMachine(
+    private val stateHolder = DetailStateHolder(
         question = question,
         getQuestionDetailUseCase = getQuestionDetailUseCase,
         networkMonitor = networkMonitor,
         scope = viewModelScope
     )
     
-    val uiState: StateFlow<DetailUiState> = stateMachine.uiState
-    val effects: SharedFlow<DetailEffect> = stateMachine.effects
+    val uiState: StateFlow<DetailUiState> = stateHolder.uiState
+    val navigateBack: SharedFlow<Unit> = stateHolder.onNavigateBack
     
     init {
-        stateMachine.onIntent(DetailIntent.LoadAnswers)
+        stateHolder.loadAnswers()
     }
     
-    fun onIntent(intent: DetailIntent) {
-        stateMachine.onIntent(intent)
-    }
+    fun loadAnswers() = stateHolder.loadAnswers()
+    fun retry() = stateHolder.retry()
+    fun changeSortOrder(sortOrder: AnswerSortOrder) = stateHolder.changeSortOrder(sortOrder)
+    fun clearError() = stateHolder.clearError()
+    fun navigateBack() = stateHolder.navigateBack()
 }

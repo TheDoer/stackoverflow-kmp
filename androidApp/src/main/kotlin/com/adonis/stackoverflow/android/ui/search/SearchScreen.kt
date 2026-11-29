@@ -50,7 +50,6 @@ import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.role
 import androidx.compose.ui.semantics.semantics
-import androidx.compose.ui.semantics.stateDescription
 import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.style.TextOverflow
 import com.adonis.stackoverflow.android.R
@@ -60,9 +59,7 @@ import com.adonis.stackoverflow.android.ui.theme.Dimens
 import com.adonis.stackoverflow.android.ui.theme.LinkBlue
 import com.adonis.stackoverflow.android.ui.theme.StackOverflowOrange
 import com.adonis.stackoverflow.domain.model.Question
-import com.adonis.stackoverflow.presentation.search.SearchEffect
 import com.adonis.stackoverflow.presentation.search.SearchError
-import com.adonis.stackoverflow.presentation.search.SearchIntent
 import com.adonis.stackoverflow.presentation.search.SearchUiState
 
 @OptIn(ExperimentalMaterial3Api::class)
@@ -81,10 +78,8 @@ fun SearchScreen(
     }
     
     LaunchedEffect(Unit) {
-        viewModel.effects.collect { effect ->
-            when (effect) {
-                is SearchEffect.NavigateToDetail -> onNavigateToDetail(effect.question)
-            }
+        viewModel.navigateToDetail.collect { question ->
+            onNavigateToDetail(question)
         }
     }
     
@@ -92,9 +87,9 @@ fun SearchScreen(
         NoNetworkDialog(
             onDismiss = {
                 showNetworkDialog = false
-                viewModel.onIntent(SearchIntent.ClearError)
+                viewModel.clearError()
             },
-            onRetry = { viewModel.onIntent(SearchIntent.Retry) }
+            onRetry = { viewModel.retry() }
         )
     }
     
@@ -111,15 +106,15 @@ fun SearchScreen(
             
             SearchBar(
                 query = uiState.query,
-                onQueryChange = { viewModel.onIntent(SearchIntent.UpdateQuery(it)) },
-                onSearch = { viewModel.onIntent(SearchIntent.Search) }
+                onQueryChange = { viewModel.updateQuery(it) },
+                onSearch = { viewModel.search() }
             )
             
             Spacer(modifier = Modifier.height(Dimens.spacingLarge))
             
             SearchContent(
                 uiState = uiState,
-                onQuestionClick = { viewModel.onIntent(SearchIntent.SelectQuestion(it)) }
+                onQuestionClick = { viewModel.selectQuestion(it) }
             )
         }
     }

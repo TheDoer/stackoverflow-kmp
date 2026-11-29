@@ -70,9 +70,7 @@ import com.adonis.stackoverflow.android.ui.theme.TagBackground
 import com.adonis.stackoverflow.domain.model.Answer
 import com.adonis.stackoverflow.domain.model.Question
 import com.adonis.stackoverflow.presentation.detail.AnswerSortOrder
-import com.adonis.stackoverflow.presentation.detail.DetailEffect
 import com.adonis.stackoverflow.presentation.detail.DetailError
-import com.adonis.stackoverflow.presentation.detail.DetailIntent
 import com.adonis.stackoverflow.presentation.detail.DetailUiState
 import kotlinx.collections.immutable.ImmutableList
 import kotlinx.collections.immutable.toImmutableList
@@ -93,10 +91,8 @@ fun DetailScreen(
     }
     
     LaunchedEffect(Unit) {
-        viewModel.effects.collect { effect ->
-            when (effect) {
-                is DetailEffect.NavigateBack -> onNavigateBack()
-            }
+        viewModel.navigateBack.collect {
+            onNavigateBack()
         }
     }
     
@@ -104,21 +100,21 @@ fun DetailScreen(
         NoNetworkDialog(
             onDismiss = {
                 showNetworkDialog = false
-                viewModel.onIntent(DetailIntent.ClearError)
+                viewModel.clearError()
             },
-            onRetry = { viewModel.onIntent(DetailIntent.Retry) }
+            onRetry = { viewModel.retry() }
         )
     }
     
     Scaffold(
         topBar = {
-            DetailTopBar(onBackClick = { viewModel.onIntent(DetailIntent.NavigateBack) })
+            DetailTopBar(onBackClick = { viewModel.navigateBack() })
         }
     ) { paddingValues ->
         DetailContent(
             uiState = uiState,
-            onSortOrderChange = { viewModel.onIntent(DetailIntent.ChangeSortOrder(it)) },
-            onRetry = { viewModel.onIntent(DetailIntent.Retry) },
+            onSortOrderChange = { viewModel.changeSortOrder(it) },
+            onRetry = { viewModel.retry() },
             modifier = Modifier.padding(paddingValues)
         )
     }

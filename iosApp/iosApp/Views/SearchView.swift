@@ -37,24 +37,23 @@ struct SearchView: View {
                 showNetworkDialog = true
             }
         }
+        .onChange(of: viewModel.selectedQuestion) { _, question in
+            if let question = question {
+                onNavigateToDetail(question)
+                viewModel.clearSelectedQuestion()
+            }
+        }
         .sheet(isPresented: $showNetworkDialog) {
             NoNetworkDialog(
                 onDismiss: {
                     showNetworkDialog = false
-                    viewModel.onIntent(intent: SearchIntent.ClearError())
+                    viewModel.clearError()
                 },
                 onRetry: {
-                    viewModel.onIntent(intent: SearchIntent.Retry())
+                    viewModel.retry()
                 }
             )
             .presentationDetents([.medium])
-        }
-        .task {
-            await viewModel.observeEffects { effect in
-                if let navEffect = effect as? SearchEffect.NavigateToDetail {
-                    onNavigateToDetail(navEffect.question)
-                }
-            }
         }
     }
     
@@ -65,12 +64,12 @@ struct SearchView: View {
             
             TextField("Search...", text: Binding(
                 get: { viewModel.uiState.query },
-                set: { viewModel.onIntent(intent: SearchIntent.UpdateQuery(query: $0)) }
+                set: { viewModel.updateQuery($0) }
             ))
             .textFieldStyle(.plain)
             .submitLabel(.search)
             .onSubmit {
-                viewModel.onIntent(intent: SearchIntent.Search())
+                viewModel.search()
             }
         }
         .padding(.horizontal, 12)
@@ -140,7 +139,7 @@ struct SearchView: View {
             QuestionRow(question: question)
                 .contentShape(Rectangle())
                 .onTapGesture {
-                    viewModel.onIntent(intent: SearchIntent.SelectQuestion(question: question))
+                    viewModel.selectQuestion(question)
                 }
                 .listRowInsets(EdgeInsets(top: 12, leading: 16, bottom: 12, trailing: 16))
         }
