@@ -39,7 +39,7 @@ struct DetailView: View {
                     .tint(.primary)
                 }
             }
-            .onChange(of: viewModel.state.error) { _, error in
+            .onChange(of: viewModel.uiState.error) { _, error in
                 if error is DetailError.NetworkUnavailable {
                     showNetworkDialog = true
                 }
@@ -67,14 +67,14 @@ struct DetailView: View {
     
     @ViewBuilder
     private var detailContent: some View {
-        if viewModel.state.isLoading && viewModel.state.answers.isEmpty {
+        if viewModel.uiState.isLoading && viewModel.uiState.answers.isEmpty {
             VStack {
                 Spacer()
                 ProgressView()
                     .tint(Color.stackOverflowOrange)
                 Spacer()
             }
-        } else if viewModel.state.error != nil && !(viewModel.state.error is DetailError.NetworkUnavailable) {
+        } else if viewModel.uiState.error != nil && !(viewModel.uiState.error is DetailError.NetworkUnavailable) {
             VStack {
                 Spacer()
                 errorView
@@ -94,7 +94,7 @@ struct DetailView: View {
     
     private var errorView: some View {
         VStack(spacing: 16) {
-            if let error = viewModel.state.error {
+            if let error = viewModel.uiState.error {
                 switch error {
                 case let apiError as DetailError.ApiError:
                     Text(apiError.message)
@@ -166,7 +166,7 @@ struct DetailView: View {
     private var answersSection: some View {
         VStack(alignment: .leading, spacing: 16) {
             HStack {
-                Text("\(viewModel.state.answers.count) Answers")
+                Text("\(viewModel.uiState.answers.count) Answers")
                     .font(.headline)
                 
                 Spacer()
@@ -183,7 +183,7 @@ struct DetailView: View {
                     }
                 } label: {
                     HStack {
-                        Text(sortOrderDisplayName(viewModel.state.sortOrder))
+                        Text(sortOrderDisplayName(viewModel.uiState.sortOrder))
                         Image(systemName: "chevron.down")
                     }
                     .font(.subheadline)
@@ -196,7 +196,7 @@ struct DetailView: View {
                 }
             }
             
-            ForEach(viewModel.state.sortedAnswers, id: \.id) { answer in
+            ForEach(viewModel.uiState.sortedAnswers, id: \.id) { answer in
                 AnswerRow(answer: answer)
                 Divider()
             }

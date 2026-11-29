@@ -20,8 +20,8 @@ class SearchStateMachine(
     private val networkMonitor: NetworkMonitor,
     private val scope: CoroutineScope
 ) {
-    private val _state = MutableStateFlow(SearchState.Initial)
-    val state: StateFlow<SearchState> = _state.asStateFlow()
+    private val _uiState = MutableStateFlow(SearchUiState.Initial)
+    val uiState: StateFlow<SearchUiState> = _uiState.asStateFlow()
     
     private val _effects = MutableSharedFlow<SearchEffect>()
     val effects: SharedFlow<SearchEffect> = _effects.asSharedFlow()
@@ -39,25 +39,25 @@ class SearchStateMachine(
     }
     
     private fun handleUpdateQuery(query: String) {
-        _state.update { it.copy(query = query) }
+        _uiState.update { it.copy(query = query) }
     }
     
     private fun handleSearch() {
-        val currentQuery = _state.value.query
+        val currentQuery = _uiState.value.query
         if (currentQuery.isBlank()) return
         
         if (!networkMonitor.isCurrentlyConnected()) {
-            _state.update { it.copy(error = SearchError.NetworkUnavailable) }
+            _uiState.update { it.copy(error = SearchError.NetworkUnavailable) }
             return
         }
         
         searchJob?.cancel()
         searchJob = scope.launch {
-            _state.update { it.copy(isLoading = true, error = null, isEmpty = false) }
+            _uiState.update { it.copy(isLoading = true, error = null, isEmpty = false) }
             
             when (val result = searchQuestionsUseCase(currentQuery)) {
                 is DataResult.Success -> {
-                    _state.update { 
+                    _uiState.update { 
                         it.copy(
                             isLoading = false,
                             questions = result.data,
@@ -66,7 +66,7 @@ class SearchStateMachine(
                     }
                 }
                 is DataResult.Error -> {
-                    _state.update { 
+                    _uiState.update { 
                         it.copy(
                             isLoading = false,
                             error = result.toSearchError()
@@ -78,7 +78,7 @@ class SearchStateMachine(
     }
     
     private fun handleClearError() {
-        _state.update { it.copy(error = null) }
+        _uiState.update { it.copy(error = null) }
     }
     
     private fun handleSelectQuestion(question: Question) {

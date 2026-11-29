@@ -3,7 +3,7 @@ package com.adonis.stackoverflow.presentation.detail
 import com.adonis.stackoverflow.domain.model.Answer
 import com.adonis.stackoverflow.domain.model.Question
 
-data class DetailState(
+data class DetailUiState(
     val question: Question? = null,
     val answers: List<Answer> = emptyList(),
     val isLoading: Boolean = false,
@@ -27,7 +27,7 @@ data class DetailState(
         }
     
     companion object {
-        fun initial(question: Question) = DetailState(question = question)
+        fun initial(question: Question) = DetailUiState(question = question)
     }
 }
 

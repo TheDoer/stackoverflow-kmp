@@ -6,7 +6,7 @@ import com.adonis.stackoverflow.domain.network.NetworkMonitor
 import com.adonis.stackoverflow.domain.usecase.SearchQuestionsUseCase
 import com.adonis.stackoverflow.presentation.search.SearchEffect
 import com.adonis.stackoverflow.presentation.search.SearchIntent
-import com.adonis.stackoverflow.presentation.search.SearchState
+import com.adonis.stackoverflow.presentation.search.SearchUiState
 import com.adonis.stackoverflow.presentation.search.SearchStateMachine
 import kotlinx.coroutines.flow.SharedFlow
 import kotlinx.coroutines.flow.StateFlow
@@ -22,7 +22,7 @@ class SearchViewModel(
         scope = viewModelScope
     )
     
-    val state: StateFlow<SearchState> = stateMachine.state
+    val uiState: StateFlow<SearchUiState> = stateMachine.uiState
     val effects: SharedFlow<SearchEffect> = stateMachine.effects
     
     fun onIntent(intent: SearchIntent) {

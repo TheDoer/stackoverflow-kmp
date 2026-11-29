@@ -3,7 +3,7 @@ import Shared
 
 @MainActor
 class SearchViewModel: ObservableObject {
-    @Published private(set) var state: SearchState = SearchState.companion.Initial
+    @Published private(set) var uiState: SearchUiState = SearchUiState.companion.Initial
     
     private let stateMachine: SearchStateMachine
     private let scope: ViewModelScope
@@ -37,8 +37,8 @@ class SearchViewModel: ObservableObject {
     private func observeState() {
         stateTask = Task { [weak self] in
             guard let self = self else { return }
-            for await newState in self.stateMachine.state {
-                self.state = newState
+            for await newState in self.stateMachine.uiState {
+                self.uiState = newState
             }
         }
     }

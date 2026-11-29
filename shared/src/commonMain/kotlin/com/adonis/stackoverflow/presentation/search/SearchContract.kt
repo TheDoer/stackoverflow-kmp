@@ -2,7 +2,7 @@ package com.adonis.stackoverflow.presentation.search
 
 import com.adonis.stackoverflow.domain.model.Question
 
-data class SearchState(
+data class SearchUiState(
     val query: String = "",
     val isLoading: Boolean = false,
     val questions: List<Question> = emptyList(),
@@ -10,7 +10,7 @@ data class SearchState(
     val isEmpty: Boolean = false
 ) {
     companion object {
-        val Initial = SearchState()
+        val Initial = SearchUiState()
     }
 }
 

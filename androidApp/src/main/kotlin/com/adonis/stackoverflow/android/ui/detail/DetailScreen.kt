@@ -73,7 +73,7 @@ import com.adonis.stackoverflow.presentation.detail.AnswerSortOrder
 import com.adonis.stackoverflow.presentation.detail.DetailEffect
 import com.adonis.stackoverflow.presentation.detail.DetailError
 import com.adonis.stackoverflow.presentation.detail.DetailIntent
-import com.adonis.stackoverflow.presentation.detail.DetailState
+import com.adonis.stackoverflow.presentation.detail.DetailUiState
 import kotlinx.collections.immutable.ImmutableList
 import kotlinx.collections.immutable.toImmutableList
 
@@ -83,11 +83,11 @@ fun DetailScreen(
     viewModel: DetailViewModel,
     onNavigateBack: () -> Unit
 ) {
-    val state by viewModel.state.collectAsStateWithLifecycle()
+    val uiState by viewModel.uiState.collectAsStateWithLifecycle()
     var showNetworkDialog by remember { mutableStateOf(false) }
     
-    LaunchedEffect(state.error) {
-        if (state.error is DetailError.NetworkUnavailable) {
+    LaunchedEffect(uiState.error) {
+        if (uiState.error is DetailError.NetworkUnavailable) {
             showNetworkDialog = true
         }
     }
@@ -116,7 +116,7 @@ fun DetailScreen(
         }
     ) { paddingValues ->
         DetailContent(
-            state = state,
+            uiState = uiState,
             onSortOrderChange = { viewModel.onIntent(DetailIntent.ChangeSortOrder(it)) },
             onRetry = { viewModel.onIntent(DetailIntent.Retry) },
             modifier = Modifier.padding(paddingValues)
@@ -160,7 +160,7 @@ private fun DetailTopBar(onBackClick: () -> Unit) {
 
 @Composable
 private fun DetailContent(
-    state: DetailState,
+    uiState: DetailUiState,
     onSortOrderChange: (AnswerSortOrder) -> Unit,
     onRetry: () -> Unit,
     modifier: Modifier = Modifier
@@ -168,7 +168,7 @@ private fun DetailContent(
     val loadingDescription = stringResource(R.string.cd_loading_answers)
     
     when {
-        state.isLoading && state.answers.isEmpty() -> {
+        uiState.isLoading && uiState.answers.isEmpty() -> {
             Box(
                 modifier = modifier.fillMaxSize(),
                 contentAlignment = Alignment.Center
@@ -179,15 +179,15 @@ private fun DetailContent(
                 )
             }
         }
-        state.error != null && state.error !is DetailError.NetworkUnavailable -> {
+        uiState.error != null && uiState.error !is DetailError.NetworkUnavailable -> {
             Box(
                 modifier = modifier.fillMaxSize(),
                 contentAlignment = Alignment.Center
             ) {
                 Column(horizontalAlignment = Alignment.CenterHorizontally) {
                     Text(
-                        text = when (state.error) {
-                            is DetailError.ApiError -> (state.error as DetailError.ApiError).message
+                        text = when (uiState.error) {
+                            is DetailError.ApiError -> (uiState.error as DetailError.ApiError).message
                             is DetailError.Unknown -> stringResource(R.string.error_generic)
                             else -> ""
                         },
@@ -206,21 +206,21 @@ private fun DetailContent(
                     .fillMaxSize()
                     .padding(horizontal = Dimens.spacingLarge)
             ) {
-                state.question?.let { question ->
+                uiState.question?.let { question ->
                     item(key = "question_header") {
                         QuestionHeader(question = question, tags = question.tags.toImmutableList())
                     }
                     
                     item(key = "answers_section_header") {
                         AnswersSectionHeader(
-                            answerCount = state.answers.size,
-                            sortOrder = state.sortOrder,
+                            answerCount = uiState.answers.size,
+                            sortOrder = uiState.sortOrder,
                             onSortOrderChange = onSortOrderChange
                         )
                     }
                 }
                 
-                items(items = state.sortedAnswers, key = { it.id }) { answer ->
+                items(items = uiState.sortedAnswers, key = { it.id }) { answer ->
                     AnswerItem(answer = answer)
                     HorizontalDivider(
                         modifier = Modifier.padding(vertical = Dimens.spacingSmall),

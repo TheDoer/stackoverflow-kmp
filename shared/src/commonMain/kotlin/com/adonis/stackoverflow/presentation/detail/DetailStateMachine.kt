@@ -21,8 +21,8 @@ class DetailStateMachine(
     private val networkMonitor: NetworkMonitor,
     private val scope: CoroutineScope
 ) {
-    private val _state = MutableStateFlow(DetailState.initial(question))
-    val state: StateFlow<DetailState> = _state.asStateFlow()
+    private val _uiState = MutableStateFlow(DetailUiState.initial(question))
+    val uiState: StateFlow<DetailUiState> = _uiState.asStateFlow()
     
     private val _effects = MutableSharedFlow<DetailEffect>()
     val effects: SharedFlow<DetailEffect> = _effects.asSharedFlow()
@@ -41,17 +41,17 @@ class DetailStateMachine(
     
     private fun loadAnswers() {
         if (!networkMonitor.isCurrentlyConnected()) {
-            _state.update { it.copy(error = DetailError.NetworkUnavailable) }
+            _uiState.update { it.copy(error = DetailError.NetworkUnavailable) }
             return
         }
         
         loadJob?.cancel()
         loadJob = scope.launch {
-            _state.update { it.copy(isLoading = true, error = null) }
+            _uiState.update { it.copy(isLoading = true, error = null) }
             
             when (val result = getQuestionDetailUseCase(question.id)) {
                 is DataResult.Success -> {
-                    _state.update { 
+                    _uiState.update { 
                         it.copy(
                             isLoading = false,
                             answers = result.data
@@ -59,7 +59,7 @@ class DetailStateMachine(
                     }
                 }
                 is DataResult.Error -> {
-                    _state.update { 
+                    _uiState.update { 
                         it.copy(
                             isLoading = false,
                             error = result.toDetailError()
@@ -71,11 +71,11 @@ class DetailStateMachine(
     }
     
     private fun handleChangeSortOrder(sortOrder: AnswerSortOrder) {
-        _state.update { it.copy(sortOrder = sortOrder) }
+        _uiState.update { it.copy(sortOrder = sortOrder) }
     }
     
     private fun handleClearError() {
-        _state.update { it.copy(error = null) }
+        _uiState.update { it.copy(error = null) }
     }
     
     private fun handleNavigateBack() {

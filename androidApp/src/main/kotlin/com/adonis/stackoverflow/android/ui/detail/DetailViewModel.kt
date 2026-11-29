@@ -7,7 +7,7 @@ import com.adonis.stackoverflow.domain.network.NetworkMonitor
 import com.adonis.stackoverflow.domain.usecase.GetQuestionDetailUseCase
 import com.adonis.stackoverflow.presentation.detail.DetailEffect
 import com.adonis.stackoverflow.presentation.detail.DetailIntent
-import com.adonis.stackoverflow.presentation.detail.DetailState
+import com.adonis.stackoverflow.presentation.detail.DetailUiState
 import com.adonis.stackoverflow.presentation.detail.DetailStateMachine
 import kotlinx.coroutines.flow.SharedFlow
 import kotlinx.coroutines.flow.StateFlow
@@ -25,7 +25,7 @@ class DetailViewModel(
         scope = viewModelScope
     )
     
-    val state: StateFlow<DetailState> = stateMachine.state
+    val uiState: StateFlow<DetailUiState> = stateMachine.uiState
     val effects: SharedFlow<DetailEffect> = stateMachine.effects
     
     init {

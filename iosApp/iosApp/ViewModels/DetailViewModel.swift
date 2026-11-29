@@ -3,7 +3,7 @@ import Shared
 
 @MainActor
 class DetailViewModel: ObservableObject {
-    @Published private(set) var state: DetailState
+    @Published private(set) var uiState: DetailUiState
     
     private let stateMachine: DetailStateMachine
     private let scope: ViewModelScope
@@ -17,7 +17,7 @@ class DetailViewModel: ObservableObject {
             networkMonitor: networkMonitor,
             scope: scope
         )
-        self.state = DetailState.companion.initial(question: question)
+        self.uiState = DetailUiState.companion.initial(question: question)
         observeState()
         stateMachine.onIntent(intent: DetailIntent.LoadAnswers())
     }
@@ -40,8 +40,8 @@ class DetailViewModel: ObservableObject {
     private func observeState() {
         stateTask = Task { [weak self] in
             guard let self = self else { return }
-            for await newState in self.stateMachine.state {
-                self.state = newState
+            for await newState in self.stateMachine.uiState {
+                self.uiState = newState
             }
         }
     }

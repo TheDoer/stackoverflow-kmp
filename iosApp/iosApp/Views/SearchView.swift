@@ -32,7 +32,7 @@ struct SearchView: View {
                 .tint(.primary)
             }
         }
-        .onChange(of: viewModel.state.error) { _, error in
+        .onChange(of: viewModel.uiState.error) { _, error in
             if error is SearchError.NetworkUnavailable {
                 showNetworkDialog = true
             }
@@ -64,7 +64,7 @@ struct SearchView: View {
                 .foregroundColor(Color.stackOverflowOrange)
             
             TextField("Search...", text: Binding(
-                get: { viewModel.state.query },
+                get: { viewModel.uiState.query },
                 set: { viewModel.onIntent(intent: SearchIntent.UpdateQuery(query: $0)) }
             ))
             .textFieldStyle(.plain)
@@ -85,20 +85,20 @@ struct SearchView: View {
     
     @ViewBuilder
     private var searchContent: some View {
-        if viewModel.state.isLoading {
+        if viewModel.uiState.isLoading {
             Spacer()
             ProgressView()
                 .tint(Color.stackOverflowOrange)
             Spacer()
-        } else if viewModel.state.error != nil && !(viewModel.state.error is SearchError.NetworkUnavailable) {
+        } else if viewModel.uiState.error != nil && !(viewModel.uiState.error is SearchError.NetworkUnavailable) {
             Spacer()
             errorView
             Spacer()
-        } else if viewModel.state.isEmpty {
+        } else if viewModel.uiState.isEmpty {
             Spacer()
             emptyView
             Spacer()
-        } else if viewModel.state.questions.isEmpty && viewModel.state.query.isEmpty {
+        } else if viewModel.uiState.questions.isEmpty && viewModel.uiState.query.isEmpty {
             Spacer()
             Text("Search for Stack Overflow questions")
                 .foregroundColor(.secondary)
@@ -110,7 +110,7 @@ struct SearchView: View {
     
     private var errorView: some View {
         VStack {
-            if let error = viewModel.state.error {
+            if let error = viewModel.uiState.error {
                 switch error {
                 case let apiError as SearchError.ApiError:
                     Text(apiError.message)
@@ -136,7 +136,7 @@ struct SearchView: View {
     }
     
     private var questionList: some View {
-        List(viewModel.state.questions, id: \.id) { question in
+        List(viewModel.uiState.questions, id: \.id) { question in
             QuestionRow(question: question)
                 .contentShape(Rectangle())
                 .onTapGesture {

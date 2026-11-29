@@ -63,7 +63,7 @@ import com.adonis.stackoverflow.domain.model.Question
 import com.adonis.stackoverflow.presentation.search.SearchEffect
 import com.adonis.stackoverflow.presentation.search.SearchError
 import com.adonis.stackoverflow.presentation.search.SearchIntent
-import com.adonis.stackoverflow.presentation.search.SearchState
+import com.adonis.stackoverflow.presentation.search.SearchUiState
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -71,11 +71,11 @@ fun SearchScreen(
     viewModel: SearchViewModel,
     onNavigateToDetail: (Question) -> Unit
 ) {
-    val state by viewModel.state.collectAsStateWithLifecycle()
+    val uiState by viewModel.uiState.collectAsStateWithLifecycle()
     var showNetworkDialog by remember { mutableStateOf(false) }
     
-    LaunchedEffect(state.error) {
-        if (state.error is SearchError.NetworkUnavailable) {
+    LaunchedEffect(uiState.error) {
+        if (uiState.error is SearchError.NetworkUnavailable) {
             showNetworkDialog = true
         }
     }
@@ -110,7 +110,7 @@ fun SearchScreen(
             Spacer(modifier = Modifier.height(Dimens.spacingSmall))
             
             SearchBar(
-                query = state.query,
+                query = uiState.query,
                 onQueryChange = { viewModel.onIntent(SearchIntent.UpdateQuery(it)) },
                 onSearch = { viewModel.onIntent(SearchIntent.Search) }
             )
@@ -118,7 +118,7 @@ fun SearchScreen(
             Spacer(modifier = Modifier.height(Dimens.spacingLarge))
             
             SearchContent(
-                state = state,
+                uiState = uiState,
                 onQuestionClick = { viewModel.onIntent(SearchIntent.SelectQuestion(it)) }
             )
         }
@@ -183,13 +183,13 @@ private fun SearchBar(
 
 @Composable
 private fun SearchContent(
-    state: SearchState,
+    uiState: SearchUiState,
     onQuestionClick: (Question) -> Unit
 ) {
     val loadingDescription = stringResource(R.string.cd_loading)
     
     when {
-        state.isLoading -> {
+        uiState.isLoading -> {
             Box(
                 modifier = Modifier.fillMaxSize(),
                 contentAlignment = Alignment.Center
@@ -200,13 +200,13 @@ private fun SearchContent(
                 )
             }
         }
-        state.error != null && state.error !is SearchError.NetworkUnavailable -> {
+        uiState.error != null && uiState.error !is SearchError.NetworkUnavailable -> {
             Box(
                 modifier = Modifier.fillMaxSize(),
                 contentAlignment = Alignment.Center
             ) {
                 Text(
-                    text = when (val error = state.error) {
+                    text = when (val error = uiState.error) {
                         is SearchError.ApiError -> error.message
                         is SearchError.Unknown -> stringResource(R.string.error_generic)
                         else -> ""
@@ -215,7 +215,7 @@ private fun SearchContent(
                 )
             }
         }
-        state.isEmpty -> {
+        uiState.isEmpty -> {
             Box(
                 modifier = Modifier.fillMaxSize(),
                 contentAlignment = Alignment.Center
@@ -235,7 +235,7 @@ private fun SearchContent(
                 }
             }
         }
-        state.questions.isEmpty() && state.query.isEmpty() -> {
+        uiState.questions.isEmpty() && uiState.query.isEmpty() -> {
             Box(
                 modifier = Modifier.fillMaxSize(),
                 contentAlignment = Alignment.Center
@@ -249,7 +249,7 @@ private fun SearchContent(
         }
         else -> {
             LazyColumn(verticalArrangement = Arrangement.spacedBy(Dimens.spacingXSmall)) {
-                items(items = state.questions, key = { it.id }) { question ->
+                items(items = uiState.questions, key = { it.id }) { question ->
                     QuestionListItem(
                         question = question,
                         onClick = { onQuestionClick(question) }
