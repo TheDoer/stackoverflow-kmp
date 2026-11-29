@@ -3,9 +3,10 @@ import Shared
 
 @main
 struct StackOverflowApp: App {
+    let appComponent: AppComponent
     
     init() {
-        KoinKt.doInitKoin()
+        appComponent = InjectAppComponent()
     }
     
     var body: some Scene {
