@@ -1,0 +1,73 @@
+package com.adonis.stackoverflow.data.api
+
+import com.adonis.stackoverflow.data.api.dto.AnswersResponseDto
+import com.adonis.stackoverflow.data.api.dto.SearchResponseDto
+import com.adonis.stackoverflow.domain.model.DataResult
+import io.ktor.client.HttpClient
+import io.ktor.client.call.body
+import io.ktor.client.request.get
+import io.ktor.client.request.parameter
+import io.ktor.http.isSuccess
+import kotlinx.io.IOException
+
+interface StackOverflowApi {
+    suspend fun searchQuestions(query: String, pageSize: Int = 20): DataResult<SearchResponseDto>
+    suspend fun getQuestionAnswers(questionId: Int, pageSize: Int = 100): DataResult<AnswersResponseDto>
+}
+
+class StackOverflowApiImpl(
+    private val client: HttpClient
+) : StackOverflowApi {
+    
+    companion object {
+        private const val SITE = "stackoverflow"
+        private const val FILTER = "withbody"
+    }
+    
+    override suspend fun searchQuestions(query: String, pageSize: Int): DataResult<SearchResponseDto> {
+        return safeApiCall {
+            val response = client.get("/2.2/search/advanced") {
+                parameter("pagesize", pageSize)
+                parameter("order", "desc")
+                parameter("sort", "activity")
+                parameter("title", query)
+                parameter("site", SITE)
+                parameter("filter", FILTER)
+            }
+            
+            if (response.status.isSuccess()) {
+                DataResult.Success(response.body<SearchResponseDto>())
+            } else {
+                DataResult.Error.HttpError(response.status.value, response.status.description)
+            }
+        }
+    }
+    
+    override suspend fun getQuestionAnswers(questionId: Int, pageSize: Int): DataResult<AnswersResponseDto> {
+        return safeApiCall {
+            val response = client.get("/2.2/questions/$questionId/answers") {
+                parameter("pagesize", pageSize)
+                parameter("order", "desc")
+                parameter("sort", "activity")
+                parameter("site", SITE)
+                parameter("filter", FILTER)
+            }
+            
+            if (response.status.isSuccess()) {
+                DataResult.Success(response.body<AnswersResponseDto>())
+            } else {
+                DataResult.Error.HttpError(response.status.value, response.status.description)
+            }
+        }
+    }
+    
+    private inline fun <T> safeApiCall(block: () -> DataResult<T>): DataResult<T> {
+        return try {
+            block()
+        } catch (e: IOException) {
+            DataResult.Error.NetworkUnavailable
+        } catch (e: Exception) {
+            DataResult.Error.Unknown(e)
+        }
+    }
+}

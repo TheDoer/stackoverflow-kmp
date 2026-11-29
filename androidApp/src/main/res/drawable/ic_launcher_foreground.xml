@@ -1,0 +1,29 @@
+<?xml version="1.0" encoding="utf-8"?>
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="108dp"
+    android:height="108dp"
+    android:viewportWidth="108"
+    android:viewportHeight="108">
+    
+    <!-- Stack Overflow logo simplified - stack of rectangles -->
+    <path
+        android:fillColor="#FFFFFF"
+        android:pathData="M38,70 L70,70 L70,74 L38,74 Z" />
+    <path
+        android:fillColor="#FFFFFF"
+        android:pathData="M38,62 L70,62 L70,66 L38,66 Z" />
+    <path
+        android:fillColor="#FFFFFF"
+        android:pathData="M40,54 L70,56 L69,60 L39,58 Z" />
+    <path
+        android:fillColor="#FFFFFF"
+        android:pathData="M44,46 L71,52 L70,56 L43,50 Z" />
+    <path
+        android:fillColor="#FFFFFF"
+        android:pathData="M50,40 L73,48 L71,52 L48,44 Z" />
+    
+    <!-- Container -->
+    <path
+        android:fillColor="#BCBBBB"
+        android:pathData="M34,56 L34,78 L74,78 L74,56 L70,56 L70,74 L38,74 L38,56 Z" />
+</vector>

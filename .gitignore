@@ -1,0 +1,60 @@
+# Gradle
+.gradle/
+build/
+!gradle/wrapper/gradle-wrapper.jar
+
+# IDE - Android Studio / IntelliJ
+.idea/
+*.iml
+*.ipr
+*.iws
+local.properties
+
+# IDE - Xcode
+xcuserdata/
+*.xcuserdatad
+*.xcscmblueprint
+*.xccheckout
+DerivedData/
+
+# Kotlin/Native
+*.klib
+
+# macOS
+.DS_Store
+*.swp
+*~
+
+# Android
+*.apk
+*.aab
+*.dex
+*.class
+*.log
+*.tmp
+
+# iOS
+*.ipa
+*.dSYM.zip
+*.dSYM
+Pods/
+*.xcworkspace
+
+# Release keystore (never commit)
+*.keystore
+*.jks
+!debug.keystore
+
+# Local configuration
+secrets.properties
+google-services.json
+GoogleService-Info.plist
+
+# Coverage reports
+coverage/
+*.exec
+*.ec
+
+# Sensitive data
+.env
+.env.local
