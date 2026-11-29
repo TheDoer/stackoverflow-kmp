@@ -1,6 +1,5 @@
 package com.adonis.stackoverflow.android.ui.components
 
-import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Spacer
@@ -26,6 +25,7 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.window.Dialog
 import androidx.compose.ui.window.DialogProperties
 import com.adonis.stackoverflow.android.R
+import com.adonis.stackoverflow.android.ui.theme.Dimens
 import com.adonis.stackoverflow.android.ui.theme.StackOverflowOrange
 
 @Composable
@@ -35,31 +35,27 @@ fun NoNetworkDialog(
 ) {
     Dialog(
         onDismissRequest = onDismiss,
-        properties = DialogProperties(
-            dismissOnBackPress = true,
-            dismissOnClickOutside = true
-        )
+        properties = DialogProperties(dismissOnBackPress = true, dismissOnClickOutside = true)
     ) {
         Surface(
             modifier = Modifier.fillMaxWidth(),
-            shape = RoundedCornerShape(16.dp),
+            shape = RoundedCornerShape(Dimens.cornerRadiusLarge),
             color = MaterialTheme.colorScheme.surface,
             tonalElevation = 6.dp
         ) {
             Column(
-                modifier = Modifier
-                    .padding(24.dp),
+                modifier = Modifier.padding(Dimens.spacingXLarge),
                 horizontalAlignment = Alignment.CenterHorizontally,
                 verticalArrangement = Arrangement.Center
             ) {
                 Icon(
                     imageVector = Icons.Default.WifiOff,
                     contentDescription = null,
-                    modifier = Modifier.size(64.dp),
+                    modifier = Modifier.size(Dimens.iconXLarge),
                     tint = MaterialTheme.colorScheme.onSurfaceVariant
                 )
                 
-                Spacer(modifier = Modifier.height(16.dp))
+                Spacer(modifier = Modifier.height(Dimens.spacingLarge))
                 
                 Text(
                     text = stringResource(R.string.no_network_title),
@@ -67,7 +63,7 @@ fun NoNetworkDialog(
                     textAlign = TextAlign.Center
                 )
                 
-                Spacer(modifier = Modifier.height(8.dp))
+                Spacer(modifier = Modifier.height(Dimens.spacingSmall))
                 
                 Text(
                     text = stringResource(R.string.no_network_message),
@@ -76,7 +72,7 @@ fun NoNetworkDialog(
                     textAlign = TextAlign.Center
                 )
                 
-                Spacer(modifier = Modifier.height(24.dp))
+                Spacer(modifier = Modifier.height(Dimens.spacingXLarge))
                 
                 if (onRetry != null) {
                     Button(
@@ -85,14 +81,12 @@ fun NoNetworkDialog(
                             onDismiss()
                         },
                         modifier = Modifier.fillMaxWidth(),
-                        colors = ButtonDefaults.buttonColors(
-                            containerColor = StackOverflowOrange
-                        )
+                        colors = ButtonDefaults.buttonColors(containerColor = StackOverflowOrange)
                     ) {
                         Text(text = stringResource(R.string.retry))
                     }
                     
-                    Spacer(modifier = Modifier.height(8.dp))
+                    Spacer(modifier = Modifier.height(Dimens.spacingSmall))
                 }
                 
                 Button(

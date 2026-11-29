@@ -1,6 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="app_name">StackOverflow</string>
+    <string name="app_title">stackoverflow</string>
     
     <!-- Search Screen -->
     <string name="search_hint">Search…</string>
@@ -17,17 +18,31 @@
     <string name="sort_active">Active</string>
     <string name="sort_oldest">Oldest</string>
     <string name="sort_votes">Votes</string>
+    <string name="accepted">Accepted</string>
+    <string name="answered_date">answered %s</string>
+    
+    <plurals name="answers_header">
+        <item quantity="one">%d Answer</item>
+        <item quantity="other">%d Answers</item>
+    </plurals>
     
     <!-- Question Metadata -->
-    <string name="asked_date">Asked %s</string>
+    <string name="asked_date">asked %s</string>
     <string name="asked_by">asked %1$s by %2$s</string>
-    <string name="answer_count">%d answers</string>
-    <string name="answer_count_singular">1 answer</string>
-    <string name="vote_count">%d votes</string>
-    <string name="vote_count_singular">1 vote</string>
-    <string name="view_count">%d views</string>
-    <string name="view_count_singular">1 view</string>
     <string name="reputation">%,d</string>
+    
+    <plurals name="answers_count">
+        <item quantity="one">%d answer</item>
+        <item quantity="other">%d answers</item>
+    </plurals>
+    <plurals name="votes_count">
+        <item quantity="one">%d vote</item>
+        <item quantity="other">%d votes</item>
+    </plurals>
+    <plurals name="views_count">
+        <item quantity="one">%d view</item>
+        <item quantity="other">%d views</item>
+    </plurals>
     
     <!-- Errors -->
     <string name="error_title">Something went wrong</string>
@@ -53,4 +68,5 @@
     <string name="cd_user_avatar">User avatar for %s</string>
     <string name="cd_loading">Loading</string>
     <string name="cd_sort_dropdown">Sort answers</string>
+    <string name="cd_loading_answers">Loading answers</string>
 </resources>

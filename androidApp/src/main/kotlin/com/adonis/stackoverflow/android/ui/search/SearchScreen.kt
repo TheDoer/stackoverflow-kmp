@@ -1,7 +1,5 @@
 package com.adonis.stackoverflow.android.ui.search
 
-import androidx.compose.foundation.BorderStroke
-import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -24,8 +22,6 @@ import androidx.compose.material.icons.filled.Check
 import androidx.compose.material.icons.filled.ChevronRight
 import androidx.compose.material.icons.filled.Menu
 import androidx.compose.material.icons.filled.Search
-import androidx.compose.material3.Card
-import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
@@ -46,16 +42,16 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.style.TextOverflow
-import androidx.compose.ui.unit.dp
 import com.adonis.stackoverflow.android.R
 import com.adonis.stackoverflow.android.ui.components.NoNetworkDialog
 import com.adonis.stackoverflow.android.ui.theme.AcceptedGreen
+import com.adonis.stackoverflow.android.ui.theme.Dimens
 import com.adonis.stackoverflow.android.ui.theme.LinkBlue
 import com.adonis.stackoverflow.android.ui.theme.StackOverflowOrange
 import com.adonis.stackoverflow.domain.model.Question
@@ -98,17 +94,15 @@ fun SearchScreen(
     }
     
     Scaffold(
-        topBar = {
-            SearchTopBar()
-        }
+        topBar = { SearchTopBar() }
     ) { paddingValues ->
         Column(
             modifier = Modifier
                 .fillMaxSize()
                 .padding(paddingValues)
-                .padding(horizontal = 16.dp)
+                .padding(horizontal = Dimens.spacingLarge)
         ) {
-            Spacer(modifier = Modifier.height(8.dp))
+            Spacer(modifier = Modifier.height(Dimens.spacingSmall))
             
             SearchBar(
                 query = state.query,
@@ -116,7 +110,7 @@ fun SearchScreen(
                 onSearch = { viewModel.onIntent(SearchIntent.Search) }
             )
             
-            Spacer(modifier = Modifier.height(16.dp))
+            Spacer(modifier = Modifier.height(Dimens.spacingLarge))
             
             SearchContent(
                 state = state,
@@ -132,7 +126,7 @@ private fun SearchTopBar() {
     TopAppBar(
         title = {
             Text(
-                text = "stackoverflow",
+                text = stringResource(R.string.app_title),
                 style = MaterialTheme.typography.titleLarge,
                 color = MaterialTheme.colorScheme.onSurface
             )
@@ -157,15 +151,14 @@ private fun SearchBar(
     onQueryChange: (String) -> Unit,
     onSearch: () -> Unit
 ) {
+    val searchDescription = stringResource(R.string.cd_search)
     OutlinedTextField(
         value = query,
         onValueChange = onQueryChange,
         modifier = Modifier
             .fillMaxWidth()
-            .semantics { contentDescription = "Search questions" },
-        placeholder = {
-            Text(text = stringResource(R.string.search_hint))
-        },
+            .semantics { contentDescription = searchDescription },
+        placeholder = { Text(text = stringResource(R.string.search_hint)) },
         leadingIcon = {
             Icon(
                 imageVector = Icons.Default.Search,
@@ -176,7 +169,7 @@ private fun SearchBar(
         keyboardOptions = KeyboardOptions(imeAction = ImeAction.Search),
         keyboardActions = KeyboardActions(onSearch = { onSearch() }),
         singleLine = true,
-        shape = RoundedCornerShape(4.dp),
+        shape = RoundedCornerShape(Dimens.cornerRadiusSmall),
         colors = OutlinedTextFieldDefaults.colors(
             focusedBorderColor = StackOverflowOrange,
             unfocusedBorderColor = StackOverflowOrange,
@@ -190,6 +183,8 @@ private fun SearchContent(
     state: SearchState,
     onQuestionClick: (Question) -> Unit
 ) {
+    val loadingDescription = stringResource(R.string.cd_loading)
+    
     when {
         state.isLoading -> {
             Box(
@@ -198,9 +193,7 @@ private fun SearchContent(
             ) {
                 CircularProgressIndicator(
                     color = StackOverflowOrange,
-                    modifier = Modifier.semantics { 
-                        contentDescription = "Loading" 
-                    }
+                    modifier = Modifier.semantics { contentDescription = loadingDescription }
                 )
             }
         }
@@ -229,7 +222,7 @@ private fun SearchContent(
                         text = stringResource(R.string.search_empty_title),
                         style = MaterialTheme.typography.titleMedium
                     )
-                    Spacer(modifier = Modifier.height(8.dp))
+                    Spacer(modifier = Modifier.height(Dimens.spacingSmall))
                     Text(
                         text = stringResource(R.string.search_empty_message),
                         style = MaterialTheme.typography.bodyMedium,
@@ -251,13 +244,8 @@ private fun SearchContent(
             }
         }
         else -> {
-            LazyColumn(
-                verticalArrangement = Arrangement.spacedBy(0.dp)
-            ) {
-                items(
-                    items = state.questions,
-                    key = { it.id }
-                ) { question ->
+            LazyColumn(verticalArrangement = Arrangement.spacedBy(Dimens.spacingXSmall)) {
+                items(items = state.questions, key = { it.id }) { question ->
                     QuestionListItem(
                         question = question,
                         onClick = { onQuestionClick(question) }
@@ -277,7 +265,7 @@ private fun QuestionListItem(
         modifier = Modifier
             .fillMaxWidth()
             .clickable(onClick = onClick)
-            .padding(vertical = 12.dp),
+            .padding(vertical = Dimens.listItemVerticalPadding),
         verticalAlignment = Alignment.Top
     ) {
         if (question.hasAcceptedAnswer) {
@@ -285,13 +273,13 @@ private fun QuestionListItem(
                 imageVector = Icons.Default.Check,
                 contentDescription = stringResource(R.string.cd_accepted_answer),
                 tint = AcceptedGreen,
-                modifier = Modifier.size(24.dp)
+                modifier = Modifier.size(Dimens.iconMedium)
             )
         } else {
-            Spacer(modifier = Modifier.size(24.dp))
+            Spacer(modifier = Modifier.size(Dimens.iconMedium))
         }
         
-        Spacer(modifier = Modifier.width(8.dp))
+        Spacer(modifier = Modifier.width(Dimens.spacingSmall))
         
         Column(modifier = Modifier.weight(1f)) {
             Text(
@@ -302,7 +290,7 @@ private fun QuestionListItem(
                 overflow = TextOverflow.Ellipsis
             )
             
-            Spacer(modifier = Modifier.height(4.dp))
+            Spacer(modifier = Modifier.height(Dimens.spacingXSmall))
             
             Text(
                 text = question.bodyPreview,
@@ -312,41 +300,39 @@ private fun QuestionListItem(
                 overflow = TextOverflow.Ellipsis
             )
             
-            Spacer(modifier = Modifier.height(8.dp))
+            Spacer(modifier = Modifier.height(Dimens.spacingSmall))
             
             Text(
-                text = "asked ${question.askedDate} by ${question.author.displayName}",
+                text = stringResource(R.string.asked_by, question.askedDate, question.author.displayName),
                 style = MaterialTheme.typography.labelSmall,
                 color = MaterialTheme.colorScheme.onSurfaceVariant
             )
         }
         
-        Spacer(modifier = Modifier.width(8.dp))
+        Spacer(modifier = Modifier.width(Dimens.spacingSmall))
         
-        Column(
-            horizontalAlignment = Alignment.End
-        ) {
+        Column(horizontalAlignment = Alignment.End) {
             Text(
-                text = "${question.answerCount} answers",
+                text = pluralStringResource(R.plurals.answers_count, question.answerCount, question.answerCount),
                 style = MaterialTheme.typography.labelSmall
             )
             Text(
-                text = "${question.voteCount} votes",
+                text = pluralStringResource(R.plurals.votes_count, question.voteCount, question.voteCount),
                 style = MaterialTheme.typography.labelSmall
             )
             Text(
-                text = "${question.viewCount} views",
+                text = pluralStringResource(R.plurals.views_count, question.viewCount, question.viewCount),
                 style = MaterialTheme.typography.labelSmall
             )
         }
         
-        Spacer(modifier = Modifier.width(4.dp))
+        Spacer(modifier = Modifier.width(Dimens.spacingXSmall))
         
         Icon(
             imageVector = Icons.Default.ChevronRight,
             contentDescription = stringResource(R.string.cd_navigate_to_detail),
             tint = MaterialTheme.colorScheme.onSurfaceVariant,
-            modifier = Modifier.size(24.dp)
+            modifier = Modifier.size(Dimens.iconMedium)
         )
     }
 }

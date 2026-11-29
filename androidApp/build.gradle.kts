@@ -93,6 +93,9 @@ dependencies {
     // Serialization (for navigation args)
     implementation(libs.kotlinx.serialization.json)
     
+    // Immutable collections for stable Compose lists
+    implementation(libs.kotlinx.collections.immutable)
+    
     // Debug
     debugImplementation(libs.compose.ui.tooling)
     

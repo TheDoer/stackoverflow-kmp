@@ -26,8 +26,6 @@ import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material.icons.filled.Check
 import androidx.compose.material.icons.filled.KeyboardArrowDown
 import androidx.compose.material.icons.filled.Menu
-import androidx.compose.material3.Card
-import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.DropdownMenu
 import androidx.compose.material3.DropdownMenuItem
@@ -42,6 +40,7 @@ import androidx.compose.material3.Text
 import androidx.compose.material3.TopAppBar
 import androidx.compose.material3.TopAppBarDefaults
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.Immutable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
@@ -51,17 +50,16 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
-import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.layout.ContentScale
+import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
-import androidx.compose.ui.text.style.TextOverflow
-import androidx.compose.ui.unit.dp
 import coil3.compose.AsyncImage
 import com.adonis.stackoverflow.android.R
 import com.adonis.stackoverflow.android.ui.components.NoNetworkDialog
 import com.adonis.stackoverflow.android.ui.theme.AcceptedGreen
+import com.adonis.stackoverflow.android.ui.theme.Dimens
 import com.adonis.stackoverflow.android.ui.theme.LinkBlue
 import com.adonis.stackoverflow.android.ui.theme.StackOverflowOrange
 import com.adonis.stackoverflow.android.ui.theme.TagBackground
@@ -72,6 +70,8 @@ import com.adonis.stackoverflow.presentation.detail.DetailEffect
 import com.adonis.stackoverflow.presentation.detail.DetailError
 import com.adonis.stackoverflow.presentation.detail.DetailIntent
 import com.adonis.stackoverflow.presentation.detail.DetailState
+import kotlinx.collections.immutable.ImmutableList
+import kotlinx.collections.immutable.toImmutableList
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -108,9 +108,7 @@ fun DetailScreen(
     
     Scaffold(
         topBar = {
-            DetailTopBar(
-                onBackClick = { viewModel.onIntent(DetailIntent.NavigateBack) }
-            )
+            DetailTopBar(onBackClick = { viewModel.onIntent(DetailIntent.NavigateBack) })
         }
     ) { paddingValues ->
         DetailContent(
@@ -124,13 +122,11 @@ fun DetailScreen(
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
-private fun DetailTopBar(
-    onBackClick: () -> Unit
-) {
+private fun DetailTopBar(onBackClick: () -> Unit) {
     TopAppBar(
         title = {
             Text(
-                text = "stackoverflow",
+                text = stringResource(R.string.app_title),
                 style = MaterialTheme.typography.titleLarge,
                 color = MaterialTheme.colorScheme.onSurface
             )
@@ -164,6 +160,8 @@ private fun DetailContent(
     onRetry: () -> Unit,
     modifier: Modifier = Modifier
 ) {
+    val loadingDescription = stringResource(R.string.cd_loading_answers)
+    
     when {
         state.isLoading && state.answers.isEmpty() -> {
             Box(
@@ -172,9 +170,7 @@ private fun DetailContent(
             ) {
                 CircularProgressIndicator(
                     color = StackOverflowOrange,
-                    modifier = Modifier.semantics { 
-                        contentDescription = "Loading answers" 
-                    }
+                    modifier = Modifier.semantics { contentDescription = loadingDescription }
                 )
             }
         }
@@ -186,15 +182,13 @@ private fun DetailContent(
                 Column(horizontalAlignment = Alignment.CenterHorizontally) {
                     Text(
                         text = when (state.error) {
-                            is DetailError.ApiError -> 
-                                (state.error as DetailError.ApiError).message
-                            is DetailError.Unknown -> 
-                                stringResource(R.string.error_generic)
+                            is DetailError.ApiError -> (state.error as DetailError.ApiError).message
+                            is DetailError.Unknown -> stringResource(R.string.error_generic)
                             else -> ""
                         },
                         color = MaterialTheme.colorScheme.error
                     )
-                    Spacer(modifier = Modifier.height(16.dp))
+                    Spacer(modifier = Modifier.height(Dimens.spacingLarge))
                     OutlinedButton(onClick = onRetry) {
                         Text(text = stringResource(R.string.retry))
                     }
@@ -205,11 +199,11 @@ private fun DetailContent(
             LazyColumn(
                 modifier = modifier
                     .fillMaxSize()
-                    .padding(horizontal = 16.dp)
+                    .padding(horizontal = Dimens.spacingLarge)
             ) {
                 state.question?.let { question ->
                     item(key = "question_header") {
-                        QuestionHeader(question = question)
+                        QuestionHeader(question = question, tags = question.tags.toImmutableList())
                     }
                     
                     item(key = "answers_section_header") {
@@ -221,18 +215,15 @@ private fun DetailContent(
                     }
                 }
                 
-                items(
-                    items = state.sortedAnswers,
-                    key = { it.id }
-                ) { answer ->
+                items(items = state.sortedAnswers, key = { it.id }) { answer ->
                     AnswerItem(answer = answer)
                     HorizontalDivider(
-                        modifier = Modifier.padding(vertical = 8.dp),
+                        modifier = Modifier.padding(vertical = Dimens.spacingSmall),
                         color = MaterialTheme.colorScheme.outlineVariant
                     )
                 }
                 
-                item { Spacer(modifier = Modifier.height(16.dp)) }
+                item { Spacer(modifier = Modifier.height(Dimens.spacingLarge)) }
             }
         }
     }
@@ -240,9 +231,9 @@ private fun DetailContent(
 
 @OptIn(ExperimentalLayoutApi::class)
 @Composable
-private fun QuestionHeader(question: Question) {
+private fun QuestionHeader(question: Question, tags: ImmutableList<String>) {
     Column(modifier = Modifier.fillMaxWidth()) {
-        Spacer(modifier = Modifier.height(16.dp))
+        Spacer(modifier = Modifier.height(Dimens.spacingLarge))
         
         Text(
             text = question.title,
@@ -250,30 +241,25 @@ private fun QuestionHeader(question: Question) {
             color = LinkBlue
         )
         
-        Spacer(modifier = Modifier.height(8.dp))
+        Spacer(modifier = Modifier.height(Dimens.spacingSmall))
         
-        Row(
-            verticalAlignment = Alignment.CenterVertically
-        ) {
+        Row(verticalAlignment = Alignment.CenterVertically) {
             AsyncImage(
                 model = question.author.profileImageUrl,
-                contentDescription = stringResource(
-                    R.string.cd_user_avatar, 
-                    question.author.displayName
-                ),
+                contentDescription = stringResource(R.string.cd_user_avatar, question.author.displayName),
                 modifier = Modifier
-                    .size(24.dp)
+                    .size(Dimens.avatarSmall)
                     .clip(CircleShape),
                 contentScale = ContentScale.Crop
             )
-            Spacer(modifier = Modifier.width(8.dp))
+            Spacer(modifier = Modifier.width(Dimens.spacingSmall))
             Text(
                 text = question.author.displayName,
                 style = MaterialTheme.typography.bodyMedium,
                 color = LinkBlue
             )
             question.author.reputation?.let { rep ->
-                Spacer(modifier = Modifier.width(8.dp))
+                Spacer(modifier = Modifier.width(Dimens.spacingSmall))
                 Text(
                     text = formatReputation(rep),
                     style = MaterialTheme.typography.bodySmall,
@@ -282,33 +268,28 @@ private fun QuestionHeader(question: Question) {
             }
         }
         
-        Spacer(modifier = Modifier.height(8.dp))
+        Spacer(modifier = Modifier.height(Dimens.spacingSmall))
         
         Text(
-            text = "asked ${question.askedDate}",
+            text = stringResource(R.string.asked_date, question.askedDate),
             style = MaterialTheme.typography.labelSmall,
             color = MaterialTheme.colorScheme.onSurfaceVariant
         )
         
-        Spacer(modifier = Modifier.height(16.dp))
+        Spacer(modifier = Modifier.height(Dimens.spacingLarge))
         
-        HtmlText(
-            html = question.bodyHtml,
-            modifier = Modifier.fillMaxWidth()
-        )
+        HtmlText(html = question.bodyHtml, modifier = Modifier.fillMaxWidth())
         
-        Spacer(modifier = Modifier.height(16.dp))
+        Spacer(modifier = Modifier.height(Dimens.spacingLarge))
         
         FlowRow(
-            horizontalArrangement = Arrangement.spacedBy(8.dp),
-            verticalArrangement = Arrangement.spacedBy(8.dp)
+            horizontalArrangement = Arrangement.spacedBy(Dimens.spacingSmall),
+            verticalArrangement = Arrangement.spacedBy(Dimens.spacingSmall)
         ) {
-            question.tags.forEach { tag ->
-                TagChip(tag = tag)
-            }
+            tags.forEach { tag -> TagChip(tag = tag) }
         }
         
-        Spacer(modifier = Modifier.height(16.dp))
+        Spacer(modifier = Modifier.height(Dimens.spacingLarge))
         
         HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant)
     }
@@ -318,11 +299,8 @@ private fun QuestionHeader(question: Question) {
 private fun TagChip(tag: String) {
     Box(
         modifier = Modifier
-            .background(
-                color = TagBackground,
-                shape = RoundedCornerShape(4.dp)
-            )
-            .padding(horizontal = 8.dp, vertical = 4.dp)
+            .background(color = TagBackground, shape = RoundedCornerShape(Dimens.cornerRadiusSmall))
+            .padding(horizontal = Dimens.spacingSmall, vertical = Dimens.spacingXSmall)
     ) {
         Text(
             text = tag,
@@ -343,12 +321,12 @@ private fun AnswersSectionHeader(
     Row(
         modifier = Modifier
             .fillMaxWidth()
-            .padding(vertical = 16.dp),
+            .padding(vertical = Dimens.spacingLarge),
         horizontalArrangement = Arrangement.SpaceBetween,
         verticalAlignment = Alignment.CenterVertically
     ) {
         Text(
-            text = "$answerCount Answers",
+            text = pluralStringResource(R.plurals.answers_header, answerCount, answerCount),
             style = MaterialTheme.typography.titleMedium
         )
         
@@ -357,32 +335,26 @@ private fun AnswersSectionHeader(
                 modifier = Modifier
                     .clickable { expanded = true }
                     .border(
-                        width = 1.dp,
+                        width = Dimens.borderWidth,
                         color = MaterialTheme.colorScheme.outline,
-                        shape = RoundedCornerShape(4.dp)
+                        shape = RoundedCornerShape(Dimens.cornerRadiusSmall)
                     )
-                    .padding(horizontal = 12.dp, vertical = 8.dp),
+                    .padding(horizontal = Dimens.spacingMedium, vertical = Dimens.spacingSmall),
                 verticalAlignment = Alignment.CenterVertically
             ) {
-                Text(
-                    text = sortOrder.displayName,
-                    style = MaterialTheme.typography.bodyMedium
-                )
-                Spacer(modifier = Modifier.width(4.dp))
+                Text(text = sortOrder.displayName(), style = MaterialTheme.typography.bodyMedium)
+                Spacer(modifier = Modifier.width(Dimens.spacingXSmall))
                 Icon(
                     imageVector = Icons.Default.KeyboardArrowDown,
                     contentDescription = stringResource(R.string.cd_sort_dropdown),
-                    modifier = Modifier.size(20.dp)
+                    modifier = Modifier.size(Dimens.iconSmall)
                 )
             }
             
-            DropdownMenu(
-                expanded = expanded,
-                onDismissRequest = { expanded = false }
-            ) {
+            DropdownMenu(expanded = expanded, onDismissRequest = { expanded = false }) {
                 AnswerSortOrder.entries.forEach { option ->
                     DropdownMenuItem(
-                        text = { Text(text = option.displayName) },
+                        text = { Text(text = option.displayName()) },
                         onClick = {
                             onSortOrderChange(option)
                             expanded = false
@@ -405,16 +377,13 @@ private fun AnswerItem(answer: Answer) {
             Row(verticalAlignment = Alignment.CenterVertically) {
                 AsyncImage(
                     model = answer.author.profileImageUrl,
-                    contentDescription = stringResource(
-                        R.string.cd_user_avatar,
-                        answer.author.displayName
-                    ),
+                    contentDescription = stringResource(R.string.cd_user_avatar, answer.author.displayName),
                     modifier = Modifier
-                        .size(32.dp)
+                        .size(Dimens.avatarMedium)
                         .clip(CircleShape),
                     contentScale = ContentScale.Crop
                 )
-                Spacer(modifier = Modifier.width(8.dp))
+                Spacer(modifier = Modifier.width(Dimens.spacingSmall))
                 Column {
                     Text(
                         text = answer.author.displayName,
@@ -437,11 +406,11 @@ private fun AnswerItem(answer: Answer) {
                         imageVector = Icons.Default.Check,
                         contentDescription = stringResource(R.string.cd_accepted_answer),
                         tint = AcceptedGreen,
-                        modifier = Modifier.size(20.dp)
+                        modifier = Modifier.size(Dimens.iconSmall)
                     )
-                    Spacer(modifier = Modifier.width(4.dp))
+                    Spacer(modifier = Modifier.width(Dimens.spacingXSmall))
                     Text(
-                        text = "Accepted",
+                        text = stringResource(R.string.accepted),
                         style = MaterialTheme.typography.labelMedium,
                         color = AcceptedGreen
                     )
@@ -449,64 +418,45 @@ private fun AnswerItem(answer: Answer) {
             }
         }
         
-        Spacer(modifier = Modifier.height(8.dp))
+        Spacer(modifier = Modifier.height(Dimens.spacingSmall))
         
         Text(
-            text = "answered ${answer.createdDate}",
+            text = stringResource(R.string.answered_date, answer.createdDate),
             style = MaterialTheme.typography.labelSmall,
             color = MaterialTheme.colorScheme.onSurfaceVariant
         )
         
-        Spacer(modifier = Modifier.height(12.dp))
+        Spacer(modifier = Modifier.height(Dimens.spacingMedium))
         
-        HtmlText(
-            html = answer.bodyHtml,
-            modifier = Modifier.fillMaxWidth()
+        HtmlText(html = answer.bodyHtml, modifier = Modifier.fillMaxWidth())
+        
+        Spacer(modifier = Modifier.height(Dimens.spacingMedium))
+        
+        Text(
+            text = pluralStringResource(R.plurals.votes_count, answer.voteCount, answer.voteCount),
+            style = MaterialTheme.typography.labelMedium,
+            color = MaterialTheme.colorScheme.onSurfaceVariant
         )
-        
-        Spacer(modifier = Modifier.height(12.dp))
-        
-        Row(
-            verticalAlignment = Alignment.CenterVertically
-        ) {
-            Text(
-                text = "${answer.voteCount} votes",
-                style = MaterialTheme.typography.labelMedium,
-                color = MaterialTheme.colorScheme.onSurfaceVariant
-            )
-        }
     }
 }
 
 @Composable
-private fun HtmlText(
-    html: String,
-    modifier: Modifier = Modifier
-) {
-    // Convert HTML to plain text for display
-    // A production app would use a WebView or rich text renderer
+private fun HtmlText(html: String, modifier: Modifier = Modifier) {
     val plainText = remember(html) {
         Html.fromHtml(html, Html.FROM_HTML_MODE_COMPACT).toString().trim()
     }
-    
-    Text(
-        text = plainText,
-        style = MaterialTheme.typography.bodyMedium,
-        modifier = modifier
-    )
+    Text(text = plainText, style = MaterialTheme.typography.bodyMedium, modifier = modifier)
 }
 
-private fun formatReputation(reputation: Int): String {
-    return when {
-        reputation >= 1_000_000 -> "${reputation / 1_000_000}m"
-        reputation >= 1_000 -> "${reputation / 1_000}k"
-        else -> reputation.toString()
-    }
+private fun formatReputation(reputation: Int): String = when {
+    reputation >= 1_000_000 -> "${reputation / 1_000_000}m"
+    reputation >= 1_000 -> "${reputation / 1_000}k"
+    else -> reputation.toString()
 }
 
-private val AnswerSortOrder.displayName: String
-    get() = when (this) {
-        AnswerSortOrder.ACTIVE -> "Active"
-        AnswerSortOrder.OLDEST -> "Oldest"
-        AnswerSortOrder.VOTES -> "Votes"
-    }
+@Composable
+private fun AnswerSortOrder.displayName(): String = when (this) {
+    AnswerSortOrder.ACTIVE -> stringResource(R.string.sort_active)
+    AnswerSortOrder.OLDEST -> stringResource(R.string.sort_oldest)
+    AnswerSortOrder.VOTES -> stringResource(R.string.sort_votes)
+}
