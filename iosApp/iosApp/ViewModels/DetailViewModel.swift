@@ -21,9 +21,7 @@ class DetailViewModel: ObservableObject {
         )
         self.uiState = DetailUiState(
             question: question,
-            answers: [],
-            isLoading: false,
-            error: nil,
+            answersResult: UiStateDefault(),
             sortOrder: .active
         )
         observeState()

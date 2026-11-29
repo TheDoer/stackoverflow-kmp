@@ -5,10 +5,7 @@ import Shared
 class SearchViewModel: ObservableObject {
     @Published private(set) var uiState: SearchUiState = SearchUiState(
         query: "",
-        isLoading: false,
-        questions: [],
-        error: nil,
-        isEmpty: false
+        questionsResult: UiStateDefault()
     )
     @Published private(set) var selectedQuestion: Question?
     

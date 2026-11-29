@@ -1,6 +1,8 @@
 import SwiftUI
 import Shared
 
+private let noInternetMessage = "No internet connection"
+
 struct DetailView: View {
     let question: Question
     let appComponent: AppComponent
@@ -41,8 +43,8 @@ struct DetailView: View {
                         .fontWeight(.semibold)
                 }
             }
-            .onChange(of: viewModel.uiState.error) { _, error in
-                if error is DetailError.NetworkUnavailable {
+            .onChange(of: viewModel.uiState.errorMessage) { _, errorMessage in
+                if errorMessage == noInternetMessage {
                     showNetworkDialog = true
                 }
             }
@@ -74,10 +76,17 @@ struct DetailView: View {
                     .tint(Color.stackOverflowOrange)
                 Spacer()
             }
-        } else if viewModel.uiState.error != nil && !(viewModel.uiState.error is DetailError.NetworkUnavailable) {
+        } else if let errorMessage = viewModel.uiState.errorMessage, errorMessage != noInternetMessage {
             VStack {
                 Spacer()
-                errorView
+                VStack(spacing: 16) {
+                    Text(errorMessage)
+                        .foregroundColor(.red)
+                    Button("Retry") {
+                        viewModel.retry()
+                    }
+                    .buttonStyle(.bordered)
+                }
                 Spacer()
             }
         } else {
@@ -89,25 +98,6 @@ struct DetailView: View {
                 }
                 .padding(.horizontal, 16)
             }
-        }
-    }
-    
-    private var errorView: some View {
-        VStack(spacing: 16) {
-            if let error = viewModel.uiState.error {
-                switch error {
-                case let apiError as DetailError.ApiError:
-                    Text(apiError.message)
-                        .foregroundColor(.red)
-                default:
-                    Text("An unexpected error occurred")
-                        .foregroundColor(.red)
-                }
-            }
-            Button("Retry") {
-                viewModel.retry()
-            }
-            .buttonStyle(.bordered)
         }
     }
     
@@ -280,7 +270,7 @@ struct AnswerRow: View {
                 Text(htmlToPlainText(answer.bodyHtml))
                     .font(.body)
                 
-                Text("Asked \(answer.createdDate)")
+                Text("Answered \(answer.createdDate)")
                     .font(.caption)
                     .foregroundColor(.secondary)
                 

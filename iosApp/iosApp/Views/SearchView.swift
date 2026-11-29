@@ -1,6 +1,8 @@
 import SwiftUI
 import Shared
 
+private let noInternetMessage = "No internet connection"
+
 struct SearchView: View {
     let appComponent: AppComponent
     let onNavigateToDetail: (Question) -> Void
@@ -44,8 +46,8 @@ struct SearchView: View {
             }
         }
         .navigationBarTitleDisplayMode(.inline)
-        .onChange(of: viewModel.uiState.error) { _, error in
-            if error is SearchError.NetworkUnavailable {
+        .onChange(of: viewModel.uiState.errorMessage) { _, errorMessage in
+            if errorMessage == noInternetMessage {
                 showNetworkDialog = true
             }
         }
@@ -102,9 +104,10 @@ struct SearchView: View {
             ProgressView()
                 .tint(Color.stackOverflowOrange)
             Spacer()
-        } else if viewModel.uiState.error != nil && !(viewModel.uiState.error is SearchError.NetworkUnavailable) {
+        } else if let errorMessage = viewModel.uiState.errorMessage, errorMessage != noInternetMessage {
             Spacer()
-            errorView
+            Text(errorMessage)
+                .foregroundColor(.red)
             Spacer()
         } else if viewModel.uiState.isEmpty {
             Spacer()
@@ -117,21 +120,6 @@ struct SearchView: View {
             Spacer()
         } else {
             questionList
-        }
-    }
-    
-    private var errorView: some View {
-        VStack {
-            if let error = viewModel.uiState.error {
-                switch error {
-                case let apiError as SearchError.ApiError:
-                    Text(apiError.message)
-                        .foregroundColor(.red)
-                default:
-                    Text("An unexpected error occurred")
-                        .foregroundColor(.red)
-                }
-            }
         }
     }
     
