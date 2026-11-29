@@ -4,6 +4,8 @@ import com.adonis.stackoverflow.domain.model.DataResult
 import com.adonis.stackoverflow.domain.model.Question
 import com.adonis.stackoverflow.domain.network.NetworkMonitor
 import com.adonis.stackoverflow.domain.usecase.SearchQuestionsUseCase
+import com.adonis.stackoverflow.presentation.common.UiState
+import kotlinx.collections.immutable.toImmutableList
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.flow.MutableSharedFlow
@@ -37,30 +39,23 @@ class SearchStateHolder(
         if (currentQuery.isBlank()) return
         
         if (!networkMonitor.isCurrentlyConnected()) {
-            _uiState.update { it.copy(error = SearchError.NetworkUnavailable) }
+            _uiState.update { it.copy(questionsResult = UiState.Error("No internet connection")) }
             return
         }
         
         searchJob?.cancel()
         searchJob = scope.launch {
-            _uiState.update { it.copy(isLoading = true, error = null, isEmpty = false) }
+            _uiState.update { it.copy(questionsResult = UiState.Loading) }
             
             when (val result = searchQuestionsUseCase(currentQuery)) {
                 is DataResult.Success -> {
                     _uiState.update { 
-                        it.copy(
-                            isLoading = false,
-                            questions = result.data,
-                            isEmpty = result.data.isEmpty()
-                        )
+                        it.copy(questionsResult = UiState.Success(result.data.toImmutableList()))
                     }
                 }
                 is DataResult.Error -> {
                     _uiState.update { 
-                        it.copy(
-                            isLoading = false,
-                            error = result.toSearchError()
-                        )
+                        it.copy(questionsResult = UiState.Error(result.toErrorMessage()))
                     }
                 }
             }
@@ -70,7 +65,7 @@ class SearchStateHolder(
     fun retry() = search()
     
     fun clearError() {
-        _uiState.update { it.copy(error = null) }
+        _uiState.update { it.copy(questionsResult = UiState.Default) }
     }
     
     fun selectQuestion(question: Question) {
@@ -79,10 +74,10 @@ class SearchStateHolder(
         }
     }
     
-    private fun DataResult.Error.toSearchError(): SearchError = when (this) {
-        is DataResult.Error.NetworkUnavailable -> SearchError.NetworkUnavailable
-        is DataResult.Error.HttpError -> SearchError.ApiError("HTTP $code: $message")
-        is DataResult.Error.ApiError -> SearchError.ApiError(message)
-        is DataResult.Error.Unknown -> SearchError.Unknown(throwable.message ?: "Unknown error")
+    private fun DataResult.Error.toErrorMessage(): String = when (this) {
+        is DataResult.Error.NetworkUnavailable -> "No internet connection"
+        is DataResult.Error.HttpError -> "HTTP $code: $message"
+        is DataResult.Error.ApiError -> message
+        is DataResult.Error.Unknown -> throwable.message ?: "Unknown error"
     }
 }

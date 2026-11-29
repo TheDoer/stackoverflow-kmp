@@ -37,6 +37,9 @@ kotlin {
             // DateTime
             implementation(libs.kotlinx.datetime)
             
+            // Immutable Collections (for Compose stability)
+            implementation(libs.kotlinx.collections.immutable)
+            
             // Ktor
             implementation(libs.ktor.client.core)
             implementation(libs.ktor.client.content.negotiation)
