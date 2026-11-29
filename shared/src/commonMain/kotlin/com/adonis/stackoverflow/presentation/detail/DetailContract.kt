@@ -18,22 +18,19 @@ data class DetailUiState(
     val answers: ImmutableList<Answer>
         get() = (answersResult as? UiState.Success)?.data ?: persistentListOf()
 
-    val errorMessage: String?
-        get() = (answersResult as? UiState.Error)?.message
+    val error: UiState.Error?
+        get() = answersResult as? UiState.Error
 
     val sortedAnswers: ImmutableList<Answer>
         get() {
             if (answers.isEmpty()) return persistentListOf()
-            
             val accepted = answers.filter { it.isAccepted }
             val others = answers.filter { !it.isAccepted }
-            
             val sortedOthers = when (sortOrder) {
                 AnswerSortOrder.ACTIVE -> others.sortedByDescending { it.createdTimestamp }
                 AnswerSortOrder.OLDEST -> others.sortedBy { it.createdTimestamp }
                 AnswerSortOrder.VOTES -> others.sortedByDescending { it.voteCount }
             }
-            
             return (accepted + sortedOthers).toImmutableList()
         }
 }

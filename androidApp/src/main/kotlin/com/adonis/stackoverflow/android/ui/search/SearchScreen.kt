@@ -2,7 +2,6 @@ package com.adonis.stackoverflow.android.ui.search
 
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
-import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -68,9 +67,9 @@ import com.adonis.stackoverflow.android.ui.theme.Dimens
 import com.adonis.stackoverflow.android.ui.theme.LinkBlue
 import com.adonis.stackoverflow.android.ui.theme.StackOverflowOrange
 import com.adonis.stackoverflow.domain.model.Question
+import com.adonis.stackoverflow.presentation.common.displayMessage
+import com.adonis.stackoverflow.presentation.common.isNetworkError
 import com.adonis.stackoverflow.presentation.search.SearchUiState
-
-private const val NO_INTERNET_MESSAGE = "No internet connection"
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -81,8 +80,8 @@ fun SearchScreen(
     val uiState by viewModel.uiState.collectAsStateWithLifecycle()
     var showNetworkDialog by remember { mutableStateOf(false) }
     
-    LaunchedEffect(uiState.errorMessage) {
-        if (uiState.errorMessage == NO_INTERNET_MESSAGE) {
+    LaunchedEffect(uiState.error) {
+        if (uiState.error?.isNetworkError == true) {
             showNetworkDialog = true
         }
     }
@@ -122,7 +121,8 @@ fun SearchScreen(
             
             SearchContent(
                 uiState = uiState,
-                onQuestionClick = { viewModel.selectQuestion(it) }
+                onQuestionClick = { viewModel.selectQuestion(it) },
+                onRetry = { viewModel.retry() }
             )
         }
     }
@@ -227,9 +227,11 @@ private fun SearchBar(
 @Composable
 private fun SearchContent(
     uiState: SearchUiState,
-    onQuestionClick: (Question) -> Unit
+    onQuestionClick: (Question) -> Unit,
+    onRetry: () -> Unit
 ) {
     val loadingDescription = stringResource(R.string.cd_loading)
+    val error = uiState.error
     
     when {
         uiState.isLoading -> {
@@ -243,15 +245,21 @@ private fun SearchContent(
                 )
             }
         }
-        uiState.errorMessage != null && uiState.errorMessage != NO_INTERNET_MESSAGE -> {
+        error != null && !error.isNetworkError -> {
             Box(
                 modifier = Modifier.fillMaxSize(),
                 contentAlignment = Alignment.Center
             ) {
-                Text(
-                    text = uiState.errorMessage ?: stringResource(R.string.error_generic),
-                    color = MaterialTheme.colorScheme.error
-                )
+                Column(horizontalAlignment = Alignment.CenterHorizontally) {
+                    Text(
+                        text = error.displayMessage,
+                        color = MaterialTheme.colorScheme.error
+                    )
+                    Spacer(modifier = Modifier.height(Dimens.spacingLarge))
+                    androidx.compose.material3.OutlinedButton(onClick = onRetry) {
+                        Text(text = stringResource(R.string.retry))
+                    }
+                }
             }
         }
         uiState.isEmpty -> {

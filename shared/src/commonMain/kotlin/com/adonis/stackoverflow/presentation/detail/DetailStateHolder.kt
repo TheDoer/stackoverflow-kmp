@@ -33,7 +33,9 @@ class DetailStateHolder(
     
     fun loadAnswers() {
         if (!networkMonitor.isCurrentlyConnected()) {
-            _uiState.update { it.copy(answersResult = UiState.Error("No internet connection")) }
+            _uiState.update { 
+                it.copy(answersResult = UiState.Error(DataResult.Error.NetworkUnavailable)) 
+            }
             return
         }
         
@@ -49,7 +51,7 @@ class DetailStateHolder(
                 }
                 is DataResult.Error -> {
                     _uiState.update { 
-                        it.copy(answersResult = UiState.Error(result.toErrorMessage()))
+                        it.copy(answersResult = UiState.Error(result))
                     }
                 }
             }
@@ -70,12 +72,5 @@ class DetailStateHolder(
         scope.launch {
             _onNavigateBack.emit(Unit)
         }
-    }
-    
-    private fun DataResult.Error.toErrorMessage(): String = when (this) {
-        is DataResult.Error.NetworkUnavailable -> "No internet connection"
-        is DataResult.Error.HttpError -> "HTTP $code: $message"
-        is DataResult.Error.ApiError -> message
-        is DataResult.Error.Unknown -> throwable.message ?: "Unknown error"
     }
 }

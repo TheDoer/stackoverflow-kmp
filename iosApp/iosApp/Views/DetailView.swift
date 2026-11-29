@@ -1,8 +1,6 @@
 import SwiftUI
 import Shared
 
-private let noInternetMessage = "No internet connection"
-
 struct DetailView: View {
     let question: Question
     let appComponent: AppComponent
@@ -43,8 +41,8 @@ struct DetailView: View {
                         .fontWeight(.semibold)
                 }
             }
-            .onChange(of: viewModel.uiState.errorMessage) { newValue in
-                if newValue == noInternetMessage {
+            .onChange(of: viewModel.uiState.error?.isNetworkError) { newValue in
+                if newValue == true {
                     showNetworkDialog = true
                 }
             }
@@ -76,11 +74,11 @@ struct DetailView: View {
                     .tint(Color.stackOverflowOrange)
                 Spacer()
             }
-        } else if let errorMessage = viewModel.uiState.errorMessage, errorMessage != noInternetMessage {
+        } else if let error = viewModel.uiState.error, !error.isNetworkError {
             VStack {
                 Spacer()
                 VStack(spacing: 16) {
-                    Text(errorMessage)
+                    Text(error.displayMessage)
                         .foregroundColor(.red)
                     Button("Retry") {
                         viewModel.retry()

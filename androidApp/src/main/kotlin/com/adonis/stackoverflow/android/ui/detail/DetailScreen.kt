@@ -63,11 +63,10 @@ import com.adonis.stackoverflow.android.ui.theme.LinkBlue
 import com.adonis.stackoverflow.android.ui.theme.StackOverflowOrange
 import com.adonis.stackoverflow.domain.model.Answer
 import com.adonis.stackoverflow.domain.model.Question
+import com.adonis.stackoverflow.presentation.common.displayMessage
+import com.adonis.stackoverflow.presentation.common.isNetworkError
 import com.adonis.stackoverflow.presentation.detail.AnswerSortOrder
 import com.adonis.stackoverflow.presentation.detail.DetailUiState
-import kotlinx.collections.immutable.ImmutableList
-
-private const val NO_INTERNET_MESSAGE = "No internet connection"
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -78,8 +77,8 @@ fun DetailScreen(
     val uiState by viewModel.uiState.collectAsStateWithLifecycle()
     var showNetworkDialog by remember { mutableStateOf(false) }
     
-    LaunchedEffect(uiState.errorMessage) {
-        if (uiState.errorMessage == NO_INTERNET_MESSAGE) {
+    LaunchedEffect(uiState.error) {
+        if (uiState.error?.isNetworkError == true) {
             showNetworkDialog = true
         }
     }
@@ -158,6 +157,7 @@ private fun DetailContent(
     modifier: Modifier = Modifier
 ) {
     val loadingDescription = stringResource(R.string.cd_loading_answers)
+    val error = uiState.error
     
     when {
         uiState.isLoading && uiState.answers.isEmpty() -> {
@@ -171,14 +171,14 @@ private fun DetailContent(
                 )
             }
         }
-        uiState.errorMessage != null && uiState.errorMessage != NO_INTERNET_MESSAGE -> {
+        error != null && !error.isNetworkError -> {
             Box(
                 modifier = modifier.fillMaxSize(),
                 contentAlignment = Alignment.Center
             ) {
                 Column(horizontalAlignment = Alignment.CenterHorizontally) {
                     Text(
-                        text = uiState.errorMessage ?: stringResource(R.string.error_generic),
+                        text = error.displayMessage,
                         color = MaterialTheme.colorScheme.error
                     )
                     Spacer(modifier = Modifier.height(Dimens.spacingLarge))
@@ -287,7 +287,7 @@ private fun QuestionHeader(question: Question, tags: List<String>) {
                 )
                 question.author.reputation?.let { rep ->
                     Text(
-                        text = formatReputation(rep),
+                        text = rep.formatReputation(),
                         style = MaterialTheme.typography.labelSmall,
                         color = MaterialTheme.colorScheme.onSurfaceVariant
                     )
@@ -467,7 +467,7 @@ private fun AnswerItem(answer: Answer) {
                     )
                     answer.author.reputation?.let { rep ->
                         Text(
-                            text = formatReputation(rep),
+                            text = rep.formatReputation(),
                             style = MaterialTheme.typography.labelSmall,
                             color = MaterialTheme.colorScheme.onSurfaceVariant
                         )
@@ -486,10 +486,10 @@ private fun HtmlText(html: String, modifier: Modifier = Modifier) {
     Text(text = plainText, style = MaterialTheme.typography.bodyMedium, modifier = modifier)
 }
 
-private fun formatReputation(reputation: Int): String = when {
-    reputation >= 1_000_000 -> "${reputation / 1_000_000}m"
-    reputation >= 1_000 -> "${reputation / 1_000}k"
-    else -> reputation.toString()
+private fun Int.formatReputation(): String = when {
+    this >= 1_000_000 -> "${this / 1_000_000}m"
+    this >= 1_000 -> "${this / 1_000}k"
+    else -> toString()
 }
 
 @Composable
