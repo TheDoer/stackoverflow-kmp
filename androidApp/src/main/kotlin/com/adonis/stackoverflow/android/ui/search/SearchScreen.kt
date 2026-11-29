@@ -1,5 +1,6 @@
 package com.adonis.stackoverflow.android.ui.search
 
+import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -15,6 +16,7 @@ import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.text.BasicTextField
 import androidx.compose.foundation.text.KeyboardActions
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material.icons.Icons
@@ -24,11 +26,10 @@ import androidx.compose.material.icons.filled.Menu
 import androidx.compose.material.icons.filled.Search
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.ExperimentalMaterial3Api
+import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.OutlinedTextField
-import androidx.compose.material3.OutlinedTextFieldDefaults
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
 import androidx.compose.material3.TopAppBar
@@ -42,6 +43,9 @@ import androidx.compose.runtime.setValue
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.SolidColor
+import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
@@ -50,8 +54,12 @@ import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.role
 import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.text.SpanStyle
+import androidx.compose.ui.text.buildAnnotatedString
 import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.text.withStyle
+import androidx.compose.ui.unit.dp
 import com.adonis.stackoverflow.android.R
 import com.adonis.stackoverflow.android.ui.components.NoNetworkDialog
 import com.adonis.stackoverflow.android.ui.theme.AcceptedGreen
@@ -100,17 +108,15 @@ fun SearchScreen(
             modifier = Modifier
                 .fillMaxSize()
                 .padding(paddingValues)
-                .padding(horizontal = Dimens.spacingLarge)
         ) {
-            Spacer(modifier = Modifier.height(Dimens.spacingSmall))
-            
             SearchBar(
                 query = uiState.query,
                 onQueryChange = { viewModel.updateQuery(it) },
-                onSearch = { viewModel.search() }
+                onSearch = { viewModel.search() },
+                modifier = Modifier.padding(horizontal = Dimens.spacingLarge)
             )
             
-            Spacer(modifier = Modifier.height(Dimens.spacingLarge))
+            Spacer(modifier = Modifier.height(Dimens.spacingMedium))
             
             SearchContent(
                 uiState = uiState,
@@ -125,12 +131,27 @@ fun SearchScreen(
 private fun SearchTopBar() {
     TopAppBar(
         title = {
-            Text(
-                text = stringResource(R.string.app_title),
-                style = MaterialTheme.typography.titleLarge,
-                color = MaterialTheme.colorScheme.onSurface,
-                modifier = Modifier.semantics { heading() }
-            )
+            Row(verticalAlignment = Alignment.CenterVertically) {
+                Icon(
+                    painter = painterResource(R.drawable.ic_stackoverflow_logo),
+                    contentDescription = null,
+                    tint = StackOverflowOrange,
+                    modifier = Modifier.size(28.dp)
+                )
+                Spacer(modifier = Modifier.width(Dimens.spacingSmall))
+                Text(
+                    text = "stack",
+                    style = MaterialTheme.typography.titleLarge,
+                    color = MaterialTheme.colorScheme.onSurface,
+                    modifier = Modifier.semantics { heading() }
+                )
+                Text(
+                    text = "overflow",
+                    style = MaterialTheme.typography.titleLarge,
+                    fontWeight = androidx.compose.ui.text.font.FontWeight.Bold,
+                    color = MaterialTheme.colorScheme.onSurface
+                )
+            }
         },
         navigationIcon = {
             IconButton(onClick = { }) {
@@ -150,30 +171,55 @@ private fun SearchTopBar() {
 private fun SearchBar(
     query: String,
     onQueryChange: (String) -> Unit,
-    onSearch: () -> Unit
+    onSearch: () -> Unit,
+    modifier: Modifier = Modifier
 ) {
-    OutlinedTextField(
-        value = query,
-        onValueChange = onQueryChange,
-        modifier = Modifier.fillMaxWidth(),
-        placeholder = { Text(text = stringResource(R.string.search_hint)) },
-        leadingIcon = {
+    Box(
+        modifier = modifier
+            .fillMaxWidth()
+            .clip(RoundedCornerShape(Dimens.cornerRadiusSmall))
+            .background(StackOverflowOrange)
+            .padding(1.dp)
+    ) {
+        Row(
+            modifier = Modifier
+                .fillMaxWidth()
+                .clip(RoundedCornerShape(Dimens.cornerRadiusSmall))
+                .background(MaterialTheme.colorScheme.surface)
+                .padding(horizontal = Dimens.spacingMedium, vertical = Dimens.spacingMedium),
+            verticalAlignment = Alignment.CenterVertically
+        ) {
             Icon(
                 imageVector = Icons.Default.Search,
                 contentDescription = null,
-                tint = StackOverflowOrange
+                tint = StackOverflowOrange,
+                modifier = Modifier.size(Dimens.iconMedium)
             )
-        },
-        keyboardOptions = KeyboardOptions(imeAction = ImeAction.Search),
-        keyboardActions = KeyboardActions(onSearch = { onSearch() }),
-        singleLine = true,
-        shape = RoundedCornerShape(Dimens.cornerRadiusSmall),
-        colors = OutlinedTextFieldDefaults.colors(
-            focusedBorderColor = StackOverflowOrange,
-            unfocusedBorderColor = StackOverflowOrange,
-            cursorColor = StackOverflowOrange
-        )
-    )
+            Spacer(modifier = Modifier.width(Dimens.spacingSmall))
+            BasicTextField(
+                value = query,
+                onValueChange = onQueryChange,
+                modifier = Modifier.weight(1f),
+                textStyle = MaterialTheme.typography.bodyLarge.copy(
+                    color = MaterialTheme.colorScheme.onSurface
+                ),
+                singleLine = true,
+                keyboardOptions = KeyboardOptions(imeAction = ImeAction.Search),
+                keyboardActions = KeyboardActions(onSearch = { onSearch() }),
+                cursorBrush = SolidColor(StackOverflowOrange),
+                decorationBox = { innerTextField ->
+                    if (query.isEmpty()) {
+                        Text(
+                            text = stringResource(R.string.search_hint),
+                            style = MaterialTheme.typography.bodyLarge,
+                            color = MaterialTheme.colorScheme.onSurfaceVariant
+                        )
+                    }
+                    innerTextField()
+                }
+            )
+        }
+    }
 }
 
 @Composable
@@ -243,12 +289,13 @@ private fun SearchContent(
             }
         }
         else -> {
-            LazyColumn(verticalArrangement = Arrangement.spacedBy(Dimens.spacingXSmall)) {
+            LazyColumn {
                 items(items = uiState.questions, key = { it.id }) { question ->
                     QuestionListItem(
                         question = question,
                         onClick = { onQuestionClick(question) }
                     )
+                    HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant)
                 }
             }
         }
@@ -279,7 +326,7 @@ private fun QuestionListItem(
                 role = Role.Button
             }
             .clickable(onClick = onClick)
-            .padding(vertical = Dimens.listItemVerticalPadding),
+            .padding(horizontal = Dimens.spacingLarge, vertical = Dimens.listItemVerticalPadding),
         verticalAlignment = Alignment.Top
     ) {
         if (question.hasAcceptedAnswer) {
@@ -287,7 +334,9 @@ private fun QuestionListItem(
                 imageVector = Icons.Default.Check,
                 contentDescription = null,
                 tint = AcceptedGreen,
-                modifier = Modifier.size(Dimens.iconMedium)
+                modifier = Modifier
+                    .size(Dimens.iconMedium)
+                    .padding(top = 2.dp)
             )
         } else {
             Spacer(modifier = Modifier.size(Dimens.iconMedium))
@@ -297,9 +346,15 @@ private fun QuestionListItem(
         
         Column(modifier = Modifier.weight(1f)) {
             Text(
-                text = question.title,
+                text = buildAnnotatedString {
+                    withStyle(style = SpanStyle(color = LinkBlue)) {
+                        append("Q: ")
+                    }
+                    withStyle(style = SpanStyle(color = LinkBlue)) {
+                        append(question.title)
+                    }
+                },
                 style = MaterialTheme.typography.bodyMedium,
-                color = LinkBlue,
                 maxLines = 2,
                 overflow = TextOverflow.Ellipsis
             )
@@ -317,7 +372,12 @@ private fun QuestionListItem(
             Spacer(modifier = Modifier.height(Dimens.spacingSmall))
             
             Text(
-                text = stringResource(R.string.asked_by, question.askedDate, question.author.displayName),
+                text = buildAnnotatedString {
+                    append("asked ${question.askedDate} by ")
+                    withStyle(style = SpanStyle(color = LinkBlue)) {
+                        append(question.author.displayName)
+                    }
+                },
                 style = MaterialTheme.typography.labelSmall,
                 color = MaterialTheme.colorScheme.onSurfaceVariant
             )
@@ -349,7 +409,9 @@ private fun QuestionListItem(
             imageVector = Icons.Default.ChevronRight,
             contentDescription = null,
             tint = MaterialTheme.colorScheme.onSurfaceVariant,
-            modifier = Modifier.size(Dimens.iconMedium)
+            modifier = Modifier
+                .size(Dimens.iconMedium)
+                .align(Alignment.CenterVertically)
         )
     }
 }

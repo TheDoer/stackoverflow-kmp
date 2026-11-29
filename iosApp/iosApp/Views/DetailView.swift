@@ -22,21 +22,23 @@ struct DetailView: View {
     
     var body: some View {
         detailContent
-            .navigationTitle("stackoverflow")
             .navigationBarTitleDisplayMode(.inline)
             .navigationBarBackButtonHidden(true)
             .toolbar {
                 ToolbarItem(placement: .navigationBarLeading) {
                     Button(action: { onNavigateBack() }) {
-                        Image(systemName: "arrow.left")
+                        HStack(spacing: 4) {
+                            Image(systemName: "chevron.left")
+                                .font(.subheadline)
+                            Text("Back")
+                        }
+                        .foregroundColor(Color.linkBlue)
                     }
-                    .tint(.primary)
                 }
-                ToolbarItem(placement: .navigationBarTrailing) {
-                    Button(action: {}) {
-                        Image(systemName: "line.3.horizontal")
-                    }
-                    .tint(.primary)
+                ToolbarItem(placement: .principal) {
+                    Text("More Info")
+                        .font(.headline)
+                        .fontWeight(.semibold)
                 }
             }
             .onChange(of: viewModel.uiState.error) { _, error in
@@ -113,29 +115,10 @@ struct DetailView: View {
         VStack(alignment: .leading, spacing: 12) {
             Text(question.title)
                 .font(.title2)
-                .foregroundColor(Color.linkBlue)
+                .fontWeight(.bold)
+                .foregroundColor(.primary)
             
-            HStack(spacing: 8) {
-                AsyncImage(url: URL(string: question.author.profileImageUrl ?? "")) { image in
-                    image.resizable().scaledToFill()
-                } placeholder: {
-                    Circle().fill(Color.secondary.opacity(0.3))
-                }
-                .frame(width: 24, height: 24)
-                .clipShape(Circle())
-                
-                Text(question.author.displayName)
-                    .font(.subheadline)
-                    .foregroundColor(Color.linkBlue)
-                
-                if let rep = question.author.reputation {
-                    Text(formatReputation(Int(truncating: rep)))
-                        .font(.caption)
-                        .foregroundColor(.secondary)
-                }
-            }
-            
-            Text("asked \(question.askedDate)")
+            Text("Viewed \(question.viewCount) times")
                 .font(.caption)
                 .foregroundColor(.secondary)
             
@@ -143,6 +126,32 @@ struct DetailView: View {
                 .font(.body)
             
             tagsView
+            
+            Text("Asked \(question.askedDate)")
+                .font(.caption)
+                .foregroundColor(.secondary)
+            
+            HStack(spacing: 8) {
+                AsyncImage(url: URL(string: question.author.profileImageUrl ?? "")) { image in
+                    image.resizable().scaledToFill()
+                } placeholder: {
+                    Circle().fill(Color.secondary.opacity(0.3))
+                }
+                .frame(width: 32, height: 32)
+                .clipShape(Circle())
+                
+                VStack(alignment: .leading, spacing: 2) {
+                    Text(question.author.displayName)
+                        .font(.subheadline)
+                        .foregroundColor(Color.linkBlue)
+                    
+                    if let rep = question.author.reputation {
+                        Text(formatReputation(Int(truncating: rep)))
+                            .font(.caption)
+                            .foregroundColor(.secondary)
+                    }
+                }
+            }
         }
         .padding(.top, 16)
     }
@@ -152,10 +161,14 @@ struct DetailView: View {
             ForEach(question.tags, id: \.self) { tag in
                 Text(tag)
                     .font(.caption)
-                    .foregroundColor(Color.linkBlue)
+                    .foregroundColor(Color.stackOverflowOrange)
                     .padding(.horizontal, 8)
                     .padding(.vertical, 4)
-                    .background(Color.tagBackground)
+                    .background(Color.stackOverflowOrange.opacity(0.15))
+                    .overlay(
+                        RoundedRectangle(cornerRadius: 4)
+                            .stroke(Color.stackOverflowOrange.opacity(0.3), lineWidth: 1)
+                    )
                     .cornerRadius(4)
             }
         }
@@ -166,47 +179,20 @@ struct DetailView: View {
             HStack {
                 Text("\(viewModel.uiState.answers.count) Answers")
                     .font(.headline)
+                    .fontWeight(.bold)
                 
                 Spacer()
                 
-                Menu {
-                    Button("Active") {
-                        viewModel.changeSortOrder(.active)
-                    }
-                    Button("Oldest") {
-                        viewModel.changeSortOrder(.oldest)
-                    }
-                    Button("Votes") {
-                        viewModel.changeSortOrder(.votes)
-                    }
-                } label: {
-                    HStack {
-                        Text(sortOrderDisplayName(viewModel.uiState.sortOrder))
-                        Image(systemName: "chevron.down")
-                    }
-                    .font(.subheadline)
-                    .padding(.horizontal, 12)
-                    .padding(.vertical, 8)
-                    .overlay(
-                        RoundedRectangle(cornerRadius: 4)
-                            .stroke(Color.secondary.opacity(0.5), lineWidth: 1)
-                    )
-                }
+                SegmentedSortControl(
+                    selectedOrder: viewModel.uiState.sortOrder,
+                    onOrderSelected: { viewModel.changeSortOrder($0) }
+                )
             }
             
             ForEach(viewModel.uiState.sortedAnswers, id: \.id) { answer in
                 AnswerRow(answer: answer)
                 Divider()
             }
-        }
-    }
-    
-    private func sortOrderDisplayName(_ order: AnswerSortOrder) -> String {
-        switch order {
-        case .active: return "Active"
-        case .oldest: return "Oldest"
-        case .votes: return "Votes"
-        default: return "Active"
         }
     }
     
@@ -232,54 +218,94 @@ struct DetailView: View {
     }
 }
 
+struct SegmentedSortControl: View {
+    let selectedOrder: AnswerSortOrder
+    let onOrderSelected: (AnswerSortOrder) -> Void
+    
+    var body: some View {
+        HStack(spacing: 0) {
+            ForEach([AnswerSortOrder.active, AnswerSortOrder.oldest, AnswerSortOrder.votes], id: \.self) { order in
+                let isSelected = order == selectedOrder
+                Button(action: { onOrderSelected(order) }) {
+                    Text(displayName(for: order))
+                        .font(.caption)
+                        .fontWeight(.medium)
+                        .foregroundColor(isSelected ? .white : .primary)
+                        .padding(.horizontal, 12)
+                        .padding(.vertical, 6)
+                        .background(isSelected ? Color.primary : Color.clear)
+                }
+            }
+        }
+        .background(Color(.systemBackground))
+        .overlay(
+            RoundedRectangle(cornerRadius: 4)
+                .stroke(Color.secondary.opacity(0.3), lineWidth: 1)
+        )
+        .cornerRadius(4)
+    }
+    
+    private func displayName(for order: AnswerSortOrder) -> String {
+        switch order {
+        case .active: return "Active"
+        case .oldest: return "Oldest"
+        case .votes: return "Votes"
+        default: return "Active"
+        }
+    }
+}
+
 struct AnswerRow: View {
     let answer: Answer
     
     var body: some View {
-        VStack(alignment: .leading, spacing: 12) {
-            HStack {
-                AsyncImage(url: URL(string: answer.author.profileImageUrl ?? "")) { image in
-                    image.resizable().scaledToFill()
-                } placeholder: {
-                    Circle().fill(Color.secondary.opacity(0.3))
-                }
-                .frame(width: 32, height: 32)
-                .clipShape(Circle())
-                
-                VStack(alignment: .leading) {
-                    Text(answer.author.displayName)
-                        .font(.subheadline)
-                        .foregroundColor(Color.linkBlue)
-                    
-                    if let rep = answer.author.reputation {
-                        Text(formatReputation(Int(truncating: rep)))
-                            .font(.caption)
-                            .foregroundColor(.secondary)
-                    }
-                }
-                
-                Spacer()
-                
+        HStack(alignment: .top, spacing: 12) {
+            VStack(spacing: 4) {
+                Text("\(answer.voteCount)")
+                    .font(.headline)
+                    .fontWeight(.bold)
+                Text("Votes")
+                    .font(.caption2)
+                    .foregroundColor(.secondary)
                 if answer.isAccepted {
-                    HStack(spacing: 4) {
-                        Image(systemName: "checkmark")
-                        Text("Accepted")
-                    }
-                    .font(.caption)
-                    .foregroundColor(Color.acceptedGreen)
+                    Image(systemName: "checkmark")
+                        .foregroundColor(Color.acceptedGreen)
+                        .font(.title3)
+                        .padding(.top, 4)
                 }
             }
+            .frame(width: 50)
             
-            Text("answered \(answer.createdDate)")
-                .font(.caption)
-                .foregroundColor(.secondary)
-            
-            Text(htmlToPlainText(answer.bodyHtml))
-                .font(.body)
-            
-            Text("\(answer.voteCount) votes")
-                .font(.caption)
-                .foregroundColor(.secondary)
+            VStack(alignment: .leading, spacing: 12) {
+                Text(htmlToPlainText(answer.bodyHtml))
+                    .font(.body)
+                
+                Text("Asked \(answer.createdDate)")
+                    .font(.caption)
+                    .foregroundColor(.secondary)
+                
+                HStack(spacing: 8) {
+                    AsyncImage(url: URL(string: answer.author.profileImageUrl ?? "")) { image in
+                        image.resizable().scaledToFill()
+                    } placeholder: {
+                        Circle().fill(Color.secondary.opacity(0.3))
+                    }
+                    .frame(width: 24, height: 24)
+                    .clipShape(Circle())
+                    
+                    VStack(alignment: .leading, spacing: 1) {
+                        Text(answer.author.displayName)
+                            .font(.caption)
+                            .foregroundColor(Color.linkBlue)
+                        
+                        if let rep = answer.author.reputation {
+                            Text(formatReputation(Int(truncating: rep)))
+                                .font(.caption2)
+                                .foregroundColor(.secondary)
+                        }
+                    }
+                }
+            }
         }
         .padding(.vertical, 8)
     }
