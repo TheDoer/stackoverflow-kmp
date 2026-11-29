@@ -2,18 +2,28 @@ import SwiftUI
 import Shared
 
 struct ContentView: View {
+    let appComponent: AppComponent
+    @State private var navigationPath = NavigationPath()
+    
     var body: some View {
-        NavigationStack {
-            VStack {
-                Text("Stack Overflow KMP")
-                    .font(.title)
-                Text("Setup Complete")
-                    .foregroundColor(.secondary)
+        NavigationStack(path: $navigationPath) {
+            SearchView(
+                appComponent: appComponent,
+                onNavigateToDetail: { question in
+                    navigationPath.append(question)
+                }
+            )
+            .navigationDestination(for: Question.self) { question in
+                DetailView(
+                    question: question,
+                    appComponent: appComponent,
+                    onNavigateBack: { navigationPath.removeLast() }
+                )
             }
         }
     }
 }
 
 #Preview {
-    ContentView()
+    ContentView(appComponent: InjectAppComponent())
 }

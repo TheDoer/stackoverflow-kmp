@@ -1,0 +1,41 @@
+import Foundation
+import Shared
+
+@MainActor
+class SearchViewModel: ObservableObject {
+    @Published private(set) var state: SearchState = SearchState.companion.Initial
+    
+    private let stateMachine: SearchStateMachine
+    private var stateTask: Task<Void, Never>?
+    
+    init(searchQuestionsUseCase: SearchQuestionsUseCase) {
+        self.stateMachine = SearchStateMachine(
+            searchQuestionsUseCase: searchQuestionsUseCase,
+            scope: ViewModelScope()
+        )
+        observeState()
+    }
+    
+    deinit {
+        stateTask?.cancel()
+    }
+    
+    func onIntent(intent: SearchIntent) {
+        stateMachine.onIntent(intent: intent)
+    }
+    
+    func observeEffects(handler: @escaping (SearchEffect) -> Void) async {
+        for await effect in stateMachine.effects {
+            handler(effect)
+        }
+    }
+    
+    private func observeState() {
+        stateTask = Task { [weak self] in
+            guard let self = self else { return }
+            for await newState in self.stateMachine.state {
+                self.state = newState
+            }
+        }
+    }
+}

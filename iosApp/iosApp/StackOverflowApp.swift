@@ -11,7 +11,7 @@ struct StackOverflowApp: App {
     
     var body: some Scene {
         WindowGroup {
-            ContentView()
+            ContentView(appComponent: appComponent)
         }
     }
 }
