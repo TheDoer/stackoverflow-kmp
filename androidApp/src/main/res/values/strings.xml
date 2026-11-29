@@ -39,6 +39,9 @@
     <string name="no_network_message">Please check your internet connection and try again.</string>
     <string name="no_network_dismiss">OK</string>
     
+    <!-- General -->
+    <string name="retry">Retry</string>
+    
     <!-- Accessibility -->
     <string name="cd_stack_overflow_logo">Stack Overflow logo</string>
     <string name="cd_menu">Menu</string>
@@ -46,6 +49,8 @@
     <string name="cd_accepted_answer">Has accepted answer</string>
     <string name="cd_question_stats">%1$d answers, %2$d votes, %3$d views</string>
     <string name="cd_navigate_to_detail">View question details</string>
+    <string name="cd_navigate_back">Navigate back</string>
     <string name="cd_user_avatar">User avatar for %s</string>
     <string name="cd_loading">Loading</string>
+    <string name="cd_sort_dropdown">Sort answers</string>
 </resources>

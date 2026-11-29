@@ -4,6 +4,7 @@ plugins {
     alias(libs.plugins.android.application)
     alias(libs.plugins.kotlin.android)
     alias(libs.plugins.kotlin.compose)
+    alias(libs.plugins.kotlin.serialization)
 }
 
 android {
@@ -88,6 +89,9 @@ dependencies {
     // Image Loading
     implementation(libs.coil.compose)
     implementation(libs.coil.network.ktor)
+    
+    // Serialization (for navigation args)
+    implementation(libs.kotlinx.serialization.json)
     
     // Debug
     debugImplementation(libs.compose.ui.tooling)
