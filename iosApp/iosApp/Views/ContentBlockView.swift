@@ -14,6 +14,25 @@ struct ContentBlockView: View {
                         .foregroundColor(.primary)
                 case .code(let code):
                     CodeBlockView(code: code.code)
+                case .image(let image):
+                    AsyncImage(url: URL(string: image.src)) { phase in
+                        switch phase {
+                        case .empty:
+                            ProgressView()
+                                .frame(maxWidth: .infinity, minHeight: 100)
+                        case .success(let loadedImage):
+                            loadedImage
+                                .resizable()
+                                .aspectRatio(contentMode: .fit)
+                                .cornerRadius(8)
+                        case .failure:
+                            Image(systemName: "photo")
+                                .foregroundColor(.secondary)
+                                .frame(maxWidth: .infinity, minHeight: 100)
+                        @unknown default:
+                            EmptyView()
+                        }
+                    }
                 }
             }
         }
