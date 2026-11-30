@@ -6,10 +6,10 @@ struct DetailView: View {
     let initialQuestion: Question?
     let appComponent: AppComponent
     let onNavigateBack: () -> Void
-    
+
     @StateObject private var viewModel: DetailViewModel
     @State private var showNetworkDialog = false
-    
+
     init(questionId: Int32, initialQuestion: Question?, appComponent: AppComponent, onNavigateBack: @escaping () -> Void) {
         self.questionId = questionId
         self.initialQuestion = initialQuestion
@@ -22,7 +22,7 @@ struct DetailView: View {
             networkMonitor: appComponent.networkMonitor
         ))
     }
-    
+
     var body: some View {
         detailContent
             .navigationBarTitleDisplayMode(.inline)
@@ -30,18 +30,18 @@ struct DetailView: View {
             .toolbar {
                 ToolbarItem(placement: .navigationBarLeading) {
                     Button(action: { onNavigateBack() }) {
-                        HStack(spacing: 4) {
+                        HStack(spacing: Dimens.spacingXSmall) {
                             Image(systemName: "chevron.left")
                                 .font(.subheadline)
-                            Text("Back")
+                            Text(Strings.Detail.back)
                         }
                         .foregroundColor(Color.linkBlue)
                     }
-                    .accessibilityLabel("Back")
-                    .accessibilityHint("Returns to search results")
+                    .accessibilityLabel(Strings.Detail.back)
+                    .accessibilityHint(Strings.Accessibility.navigateBack)
                 }
                 ToolbarItem(placement: .principal) {
-                    Text("More Info")
+                    Text(Strings.Detail.title)
                         .font(.headline)
                         .fontWeight(.semibold)
                         .accessibilityAddTraits(.isHeader)
@@ -70,7 +70,7 @@ struct DetailView: View {
                 .presentationDetents([.medium])
             }
     }
-    
+
     @ViewBuilder
     private var detailContent: some View {
         if viewModel.uiState.isLoading && viewModel.uiState.question == nil {
@@ -78,17 +78,17 @@ struct DetailView: View {
                 Spacer()
                 ProgressView()
                     .tint(Color.stackOverflowOrange)
-                    .accessibilityLabel("Loading question details")
+                    .accessibilityLabel(Strings.Accessibility.loading)
                 Spacer()
             }
         } else if let error = viewModel.uiState.error, !error.isNetworkError {
             VStack {
                 Spacer()
-                VStack(spacing: 16) {
+                VStack(spacing: Dimens.spacingLarge) {
                     Text(error.displayMessage)
                         .foregroundColor(.red)
                         .accessibilityLabel("Error: \(error.displayMessage)")
-                    Button("Retry") {
+                    Button(Strings.General.retry) {
                         viewModel.retry()
                     }
                     .buttonStyle(.bordered)
@@ -98,51 +98,51 @@ struct DetailView: View {
             }
         } else if let question = viewModel.uiState.question {
             ScrollView {
-                VStack(alignment: .leading, spacing: 16) {
+                VStack(alignment: .leading, spacing: Dimens.spacingLarge) {
                     questionHeader(question)
                     Divider()
                     answersSection
                 }
-                .padding(.horizontal, 16)
+                .padding(.horizontal, Dimens.spacingLarge)
             }
         }
     }
-    
+
     private func questionHeader(_ question: Question) -> some View {
-        VStack(alignment: .leading, spacing: 12) {
+        VStack(alignment: .leading, spacing: Dimens.spacingMedium) {
             Text(question.title)
                 .font(.title2)
                 .fontWeight(.bold)
                 .foregroundColor(.primary)
                 .accessibilityAddTraits(.isHeader)
-            
-            Text("Viewed \(question.viewCount) times")
+
+            Text(Strings.Detail.viewedTimes(question.viewCount))
                 .font(.caption)
                 .foregroundColor(.secondary)
-            
+
             ContentBlockView(blocks: question.body)
-            
+
             tagsView(question.tags)
-            
-            Text("Asked \(question.askedTimestamp.formattedDate)")
+
+            Text(Strings.Detail.askedDate(question.askedTimestamp.formattedDate))
                 .font(.caption)
                 .foregroundColor(.secondary)
-            
-            HStack(spacing: 8) {
+
+            HStack(spacing: Dimens.spacingSmall) {
                 AsyncImage(url: URL(string: question.author.profileImageUrl ?? "")) { image in
                     image.resizable().scaledToFill()
                 } placeholder: {
                     Circle().fill(Color.secondary.opacity(0.3))
                 }
-                .frame(width: 32, height: 32)
+                .frame(width: Dimens.avatarMedium, height: Dimens.avatarMedium)
                 .clipShape(Circle())
                 .accessibilityHidden(true)
-                
+
                 VStack(alignment: .leading, spacing: 2) {
                     Text(question.author.displayName)
                         .font(.subheadline)
                         .foregroundColor(Color.linkBlue)
-                    
+
                     if let rep = question.author.reputation {
                         Text(Int(truncating: rep).formattedReputation)
                             .font(.caption)
@@ -153,53 +153,53 @@ struct DetailView: View {
                 .accessibilityLabel(authorAccessibilityLabel(question.author))
             }
         }
-        .padding(.top, 16)
+        .padding(.top, Dimens.spacingLarge)
     }
-    
+
     private func authorAccessibilityLabel(_ author: Owner) -> String {
         if let rep = author.reputation {
             return "Asked by \(author.displayName), \(Int(truncating: rep).formattedReputation) reputation"
         }
         return "Asked by \(author.displayName)"
     }
-    
+
     private func tagsView(_ tags: [String]) -> some View {
-        FlowLayout(spacing: 8) {
+        FlowLayout(spacing: Dimens.spacingSmall) {
             ForEach(tags, id: \.self) { tag in
                 Text(tag)
                     .font(.caption)
                     .foregroundColor(Color.stackOverflowOrange)
-                    .padding(.horizontal, 8)
-                    .padding(.vertical, 4)
+                    .padding(.horizontal, Dimens.spacingSmall)
+                    .padding(.vertical, Dimens.spacingXSmall)
                     .background(Color.stackOverflowOrange.opacity(0.15))
                     .overlay(
-                        RoundedRectangle(cornerRadius: 4)
-                            .stroke(Color.stackOverflowOrange.opacity(0.3), lineWidth: 1)
+                        RoundedRectangle(cornerRadius: Dimens.cornerRadiusSmall)
+                            .stroke(Color.stackOverflowOrange.opacity(0.3), lineWidth: Dimens.borderWidth)
                     )
-                    .cornerRadius(4)
+                    .cornerRadius(Dimens.cornerRadiusSmall)
                     .accessibilityLabel("Tag: \(tag)")
             }
         }
         .accessibilityElement(children: .contain)
         .accessibilityLabel("Tags")
     }
-    
+
     private var answersSection: some View {
-        VStack(alignment: .leading, spacing: 16) {
+        VStack(alignment: .leading, spacing: Dimens.spacingLarge) {
             HStack {
-                Text("\(viewModel.uiState.answers.count) Answers")
+                Text(Strings.Detail.answersHeader(viewModel.uiState.answers.count))
                     .font(.headline)
                     .fontWeight(.bold)
                     .accessibilityAddTraits(.isHeader)
-                
+
                 Spacer()
-                
+
                 SegmentedSortControl(
                     selectedOrder: viewModel.uiState.sortOrder,
                     onOrderSelected: { viewModel.changeSortOrder($0) }
                 )
             }
-            
+
             ForEach(viewModel.uiState.sortedAnswers, id: \.id) { answer in
                 AnswerRow(answer: answer)
                 Divider()
@@ -211,7 +211,7 @@ struct DetailView: View {
 struct SegmentedSortControl: View {
     let selectedOrder: AnswerSortOrder
     let onOrderSelected: (AnswerSortOrder) -> Void
-    
+
     var body: some View {
         HStack(spacing: 0) {
             ForEach([AnswerSortOrder.active, AnswerSortOrder.oldest, AnswerSortOrder.votes], id: \.self) { order in
@@ -221,7 +221,7 @@ struct SegmentedSortControl: View {
                         .font(.caption)
                         .fontWeight(.medium)
                         .foregroundColor(isSelected ? .white : .primary)
-                        .padding(.horizontal, 12)
+                        .padding(.horizontal, Dimens.spacingMedium)
                         .padding(.vertical, 6)
                         .background(isSelected ? Color.primary : Color.clear)
                 }
@@ -232,29 +232,29 @@ struct SegmentedSortControl: View {
         }
         .background(Color(.systemBackground))
         .overlay(
-            RoundedRectangle(cornerRadius: 4)
-                .stroke(Color.secondary.opacity(0.3), lineWidth: 1)
+            RoundedRectangle(cornerRadius: Dimens.cornerRadiusSmall)
+                .stroke(Color.secondary.opacity(0.3), lineWidth: Dimens.borderWidth)
         )
-        .cornerRadius(4)
+        .cornerRadius(Dimens.cornerRadiusSmall)
         .accessibilityElement(children: .contain)
-        .accessibilityLabel("Sort answers")
+        .accessibilityLabel(Strings.Accessibility.sortDropdown)
     }
-    
+
     private func displayName(for order: AnswerSortOrder) -> String {
         switch order {
-        case .active: return "Active"
-        case .oldest: return "Oldest"
-        case .votes: return "Votes"
-        default: return "Active"
+        case .active: return Strings.Detail.sortActive
+        case .oldest: return Strings.Detail.sortOldest
+        case .votes: return Strings.Detail.sortVotes
+        default: return Strings.Detail.sortActive
         }
     }
 }
 
 struct AnswerRow: View {
     let answer: Answer
-    
+
     private var accessibilityDescription: String {
-        let acceptedText = answer.isAccepted ? "Accepted answer. " : ""
+        let acceptedText = answer.isAccepted ? "\(Strings.Detail.accepted) answer. " : ""
         let votesText = answer.voteCount == 1 ? "1 vote" : "\(answer.voteCount) votes"
         let bodyText = answer.body.map { block -> String in
             switch onEnum(of: block) {
@@ -268,10 +268,10 @@ struct AnswerRow: View {
         }.joined(separator: " ")
         return "\(acceptedText)\(votesText). \(bodyText). Answered by \(answer.author.displayName)"
     }
-    
+
     var body: some View {
-        HStack(alignment: .top, spacing: 12) {
-            VStack(spacing: 4) {
+        HStack(alignment: .top, spacing: Dimens.spacingMedium) {
+            VStack(spacing: Dimens.spacingXSmall) {
                 Text("\(answer.voteCount)")
                     .font(.headline)
                     .fontWeight(.bold)
@@ -282,33 +282,33 @@ struct AnswerRow: View {
                     Image(systemName: "checkmark")
                         .foregroundColor(Color.acceptedGreen)
                         .font(.title3)
-                        .padding(.top, 4)
+                        .padding(.top, Dimens.spacingXSmall)
                 }
             }
             .frame(width: 50)
             .accessibilityHidden(true)
-            
-            VStack(alignment: .leading, spacing: 12) {
+
+            VStack(alignment: .leading, spacing: Dimens.spacingMedium) {
                 ContentBlockView(blocks: answer.body)
-                
-                Text("Answered \(answer.createdTimestamp.formattedDate)")
+
+                Text(Strings.Detail.answeredDate(answer.createdTimestamp.formattedDate))
                     .font(.caption)
                     .foregroundColor(.secondary)
-                
-                HStack(spacing: 8) {
+
+                HStack(spacing: Dimens.spacingSmall) {
                     AsyncImage(url: URL(string: answer.author.profileImageUrl ?? "")) { image in
                         image.resizable().scaledToFill()
                     } placeholder: {
                         Circle().fill(Color.secondary.opacity(0.3))
                     }
-                    .frame(width: 24, height: 24)
+                    .frame(width: Dimens.avatarSmall, height: Dimens.avatarSmall)
                     .clipShape(Circle())
-                    
+
                     VStack(alignment: .leading, spacing: 1) {
                         Text(answer.author.displayName)
                             .font(.caption)
                             .foregroundColor(Color.linkBlue)
-                        
+
                         if let rep = answer.author.reputation {
                             Text(Int(truncating: rep).formattedReputation)
                                 .font(.caption2)
@@ -319,48 +319,48 @@ struct AnswerRow: View {
             }
             .accessibilityHidden(true)
         }
-        .padding(.vertical, 8)
+        .padding(.vertical, Dimens.spacingSmall)
         .accessibilityElement(children: .ignore)
         .accessibilityLabel(accessibilityDescription)
     }
 }
 
 struct FlowLayout: Layout {
-    var spacing: CGFloat = 8
-    
+    var spacing: CGFloat = Dimens.spacingSmall
+
     func sizeThatFits(proposal: ProposedViewSize, subviews: Subviews, cache: inout ()) -> CGSize {
         let result = layout(proposal: proposal, subviews: subviews)
         return result.size
     }
-    
+
     func placeSubviews(in bounds: CGRect, proposal: ProposedViewSize, subviews: Subviews, cache: inout ()) {
         let result = layout(proposal: proposal, subviews: subviews)
         for (index, frame) in result.frames.enumerated() {
             subviews[index].place(at: CGPoint(x: bounds.minX + frame.minX, y: bounds.minY + frame.minY), proposal: .unspecified)
         }
     }
-    
+
     private func layout(proposal: ProposedViewSize, subviews: Subviews) -> (size: CGSize, frames: [CGRect]) {
         let maxWidth = proposal.width ?? .infinity
         var frames: [CGRect] = []
         var x: CGFloat = 0
         var y: CGFloat = 0
         var rowHeight: CGFloat = 0
-        
+
         for subview in subviews {
             let size = subview.sizeThatFits(.unspecified)
-            
+
             if x + size.width > maxWidth && x > 0 {
                 x = 0
                 y += rowHeight + spacing
                 rowHeight = 0
             }
-            
+
             frames.append(CGRect(origin: CGPoint(x: x, y: y), size: size))
             rowHeight = max(rowHeight, size.height)
             x += size.width + spacing
         }
-        
+
         return (CGSize(width: maxWidth, height: y + rowHeight), frames)
     }
 }

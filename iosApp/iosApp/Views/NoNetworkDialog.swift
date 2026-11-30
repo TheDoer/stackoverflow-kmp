@@ -3,52 +3,52 @@ import SwiftUI
 struct NoNetworkDialog: View {
     let onDismiss: () -> Void
     let onRetry: (() -> Void)?
-    
+
     init(onDismiss: @escaping () -> Void, onRetry: (() -> Void)? = nil) {
         self.onDismiss = onDismiss
         self.onRetry = onRetry
     }
-    
+
     var body: some View {
-        VStack(spacing: 24) {
+        VStack(spacing: Dimens.spacingXLarge) {
             Spacer()
-            
+
             Image(systemName: "wifi.slash")
-                .font(.system(size: 64))
+                .font(.system(size: Dimens.iconXLarge))
                 .foregroundColor(.secondary)
-            
-            Text("No Internet Connection")
+
+            Text(Strings.NoNetwork.title)
                 .font(.title2)
                 .fontWeight(.semibold)
-            
-            Text("Please check your internet connection and try again.")
+
+            Text(Strings.NoNetwork.message)
                 .font(.body)
                 .foregroundColor(.secondary)
                 .multilineTextAlignment(.center)
-            
-            VStack(spacing: 12) {
+
+            VStack(spacing: Dimens.spacingMedium) {
                 if let onRetry = onRetry {
                     Button(action: {
                         onRetry()
                         onDismiss()
                     }) {
-                        Text("Retry")
+                        Text(Strings.General.retry)
                             .frame(maxWidth: .infinity)
                     }
                     .buttonStyle(.borderedProminent)
                     .tint(Color.stackOverflowOrange)
                 }
-                
+
                 Button(action: onDismiss) {
-                    Text("OK")
+                    Text(Strings.NoNetwork.dismiss)
                         .frame(maxWidth: .infinity)
                 }
                 .buttonStyle(.bordered)
             }
-            
+
             Spacer()
         }
-        .padding(24)
+        .padding(Dimens.spacingXLarge)
     }
 }
 
