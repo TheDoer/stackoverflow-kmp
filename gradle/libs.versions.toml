@@ -77,6 +77,10 @@ navigation-compose = { module = "androidx.navigation:navigation-compose", versio
 coil-compose = { module = "io.coil-kt.coil3:coil-compose", version = "3.0.4" }
 coil-network-ktor = { module = "io.coil-kt.coil3:coil-network-ktor3", version = "3.0.4" }
 
+# HTML Rendering (Markwon)
+markwon-core = { module = "io.noties.markwon:core", version = "4.6.2" }
+markwon-html = { module = "io.noties.markwon:html", version = "4.6.2" }
+
 # Testing
 kotlin-test = { module = "org.jetbrains.kotlin:kotlin-test", version.ref = "kotlin" }
 junit = { module = "junit:junit", version.ref = "junit" }

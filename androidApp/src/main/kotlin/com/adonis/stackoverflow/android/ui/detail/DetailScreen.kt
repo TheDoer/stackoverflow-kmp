@@ -1,6 +1,5 @@
 package com.adonis.stackoverflow.android.ui.detail
 
-import android.text.Html
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
@@ -56,6 +55,7 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import coil3.compose.AsyncImage
 import com.adonis.stackoverflow.android.R
+import com.adonis.stackoverflow.android.ui.components.HtmlText
 import com.adonis.stackoverflow.android.ui.components.NoNetworkDialog
 import com.adonis.stackoverflow.android.ui.theme.AcceptedGreen
 import com.adonis.stackoverflow.android.ui.theme.Dimens
@@ -482,14 +482,6 @@ private fun AnswerItem(answer: Answer) {
             }
         }
     }
-}
-
-@Composable
-private fun HtmlText(html: String, modifier: Modifier = Modifier) {
-    val plainText = remember(html) {
-        Html.fromHtml(html, Html.FROM_HTML_MODE_COMPACT).toString().trim()
-    }
-    Text(text = plainText, style = MaterialTheme.typography.bodyMedium, modifier = modifier)
 }
 
 private fun Int.formatReputation(): String = when {
