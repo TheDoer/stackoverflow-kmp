@@ -39,7 +39,9 @@ class SearchStateHolder(
         if (currentQuery.isBlank()) return
         
         if (!networkMonitor.isCurrentlyConnected()) {
-            _uiState.update { it.copy(questionsResult = UiState.Error("No internet connection")) }
+            _uiState.update { 
+                it.copy(questionsResult = UiState.Error(DataResult.Error.NetworkUnavailable)) 
+            }
             return
         }
         
@@ -55,7 +57,7 @@ class SearchStateHolder(
                 }
                 is DataResult.Error -> {
                     _uiState.update { 
-                        it.copy(questionsResult = UiState.Error(result.toErrorMessage()))
+                        it.copy(questionsResult = UiState.Error(result))
                     }
                 }
             }
@@ -72,12 +74,5 @@ class SearchStateHolder(
         scope.launch {
             _navigateToDetail.emit(question)
         }
-    }
-    
-    private fun DataResult.Error.toErrorMessage(): String = when (this) {
-        is DataResult.Error.NetworkUnavailable -> "No internet connection"
-        is DataResult.Error.HttpError -> "HTTP $code: $message"
-        is DataResult.Error.ApiError -> message
-        is DataResult.Error.Unknown -> throwable.message ?: "Unknown error"
     }
 }

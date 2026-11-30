@@ -1,8 +1,6 @@
 import SwiftUI
 import Shared
 
-private let noInternetMessage = "No internet connection"
-
 struct SearchView: View {
     let appComponent: AppComponent
     let onNavigateToDetail: (Question) -> Void
@@ -46,8 +44,8 @@ struct SearchView: View {
             }
         }
         .navigationBarTitleDisplayMode(.inline)
-        .onChange(of: viewModel.uiState.errorMessage) { newValue in
-            if newValue == noInternetMessage {
+        .onChange(of: viewModel.uiState.error) { newValue in
+            if let error = newValue, error.isNetworkError {
                 showNetworkDialog = true
             }
         }
@@ -99,15 +97,23 @@ struct SearchView: View {
     
     @ViewBuilder
     private var searchContent: some View {
+        let error = viewModel.uiState.error
+        
         if viewModel.uiState.isLoading {
             Spacer()
             ProgressView()
                 .tint(Color.stackOverflowOrange)
             Spacer()
-        } else if let errorMessage = viewModel.uiState.errorMessage, errorMessage != noInternetMessage {
+        } else if let error = error, !error.isNetworkError {
             Spacer()
-            Text(errorMessage)
-                .foregroundColor(.red)
+            VStack(spacing: 16) {
+                Text(error.displayMessage)
+                    .foregroundColor(.red)
+                Button("Retry") {
+                    viewModel.retry()
+                }
+                .buttonStyle(.bordered)
+            }
             Spacer()
         } else if viewModel.uiState.isEmpty {
             Spacer()
@@ -175,7 +181,7 @@ struct QuestionRow: View {
                     .foregroundColor(.secondary)
                     .lineLimit(2)
                 
-                (Text("asked \(question.askedDate) by ") +
+                (Text("asked \(question.askedTimestamp.formattedDate) by ") +
                  Text(question.author.displayName).foregroundColor(Color.linkBlue))
                     .font(.caption2)
                     .foregroundColor(.secondary)

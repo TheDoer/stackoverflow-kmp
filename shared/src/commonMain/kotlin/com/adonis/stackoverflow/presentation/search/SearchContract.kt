@@ -1,7 +1,10 @@
 package com.adonis.stackoverflow.presentation.search
 
+import com.adonis.stackoverflow.domain.model.DataResult
 import com.adonis.stackoverflow.domain.model.Question
 import com.adonis.stackoverflow.presentation.common.UiState
+import com.adonis.stackoverflow.presentation.common.displayMessage
+import com.adonis.stackoverflow.presentation.common.isNetworkError
 import kotlinx.collections.immutable.ImmutableList
 import kotlinx.collections.immutable.persistentListOf
 
@@ -15,8 +18,8 @@ data class SearchUiState(
     val questions: ImmutableList<Question>
         get() = (questionsResult as? UiState.Success)?.data ?: persistentListOf()
 
-    val errorMessage: String?
-        get() = (questionsResult as? UiState.Error)?.message
+    val error: UiState.Error?
+        get() = questionsResult as? UiState.Error
 
     val isEmpty: Boolean
         get() = questionsResult is UiState.Success && questions.isEmpty()

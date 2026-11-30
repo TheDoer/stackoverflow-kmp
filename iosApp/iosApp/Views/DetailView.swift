@@ -1,22 +1,24 @@
 import SwiftUI
 import Shared
 
-private let noInternetMessage = "No internet connection"
-
 struct DetailView: View {
-    let question: Question
+    let questionId: Int32
+    let initialQuestion: Question?
     let appComponent: AppComponent
     let onNavigateBack: () -> Void
     
     @StateObject private var viewModel: DetailViewModel
     @State private var showNetworkDialog = false
     
-    init(question: Question, appComponent: AppComponent, onNavigateBack: @escaping () -> Void) {
-        self.question = question
+    init(questionId: Int32, initialQuestion: Question?, appComponent: AppComponent, onNavigateBack: @escaping () -> Void) {
+        self.questionId = questionId
+        self.initialQuestion = initialQuestion
         self.appComponent = appComponent
         self.onNavigateBack = onNavigateBack
         _viewModel = StateObject(wrappedValue: DetailViewModel(
-            question: question,
+            questionId: questionId,
+            initialQuestion: initialQuestion,
+            repository: appComponent.questionRepository,
             getQuestionDetailUseCase: appComponent.getQuestionDetailUseCase,
             networkMonitor: appComponent.networkMonitor
         ))
@@ -43,8 +45,8 @@ struct DetailView: View {
                         .fontWeight(.semibold)
                 }
             }
-            .onChange(of: viewModel.uiState.errorMessage) { newValue in
-                if newValue == noInternetMessage {
+            .onChange(of: viewModel.uiState.error?.isNetworkError) { newValue in
+                if newValue == true {
                     showNetworkDialog = true
                 }
             }
@@ -69,18 +71,18 @@ struct DetailView: View {
     
     @ViewBuilder
     private var detailContent: some View {
-        if viewModel.uiState.isLoading && viewModel.uiState.answers.isEmpty {
+        if viewModel.uiState.isLoading && viewModel.uiState.question == nil {
             VStack {
                 Spacer()
                 ProgressView()
                     .tint(Color.stackOverflowOrange)
                 Spacer()
             }
-        } else if let errorMessage = viewModel.uiState.errorMessage, errorMessage != noInternetMessage {
+        } else if let error = viewModel.uiState.error, !error.isNetworkError {
             VStack {
                 Spacer()
                 VStack(spacing: 16) {
-                    Text(errorMessage)
+                    Text(error.displayMessage)
                         .foregroundColor(.red)
                     Button("Retry") {
                         viewModel.retry()
@@ -89,10 +91,10 @@ struct DetailView: View {
                 }
                 Spacer()
             }
-        } else {
+        } else if let question = viewModel.uiState.question {
             ScrollView {
                 VStack(alignment: .leading, spacing: 16) {
-                    questionHeader
+                    questionHeader(question)
                     Divider()
                     answersSection
                 }
@@ -101,7 +103,7 @@ struct DetailView: View {
         }
     }
     
-    private var questionHeader: some View {
+    private func questionHeader(_ question: Question) -> some View {
         VStack(alignment: .leading, spacing: 12) {
             Text(question.title)
                 .font(.title2)
@@ -112,12 +114,12 @@ struct DetailView: View {
                 .font(.caption)
                 .foregroundColor(.secondary)
             
-            Text(htmlToPlainText(question.bodyHtml))
+            Text(question.bodyHtml.htmlStripped)
                 .font(.body)
             
-            tagsView
+            tagsView(question.tags)
             
-            Text("Asked \(question.askedDate)")
+            Text("Asked \(question.askedTimestamp.formattedDate)")
                 .font(.caption)
                 .foregroundColor(.secondary)
             
@@ -136,7 +138,7 @@ struct DetailView: View {
                         .foregroundColor(Color.linkBlue)
                     
                     if let rep = question.author.reputation {
-                        Text(formatReputation(Int(truncating: rep)))
+                        Text(Int(truncating: rep).formattedReputation)
                             .font(.caption)
                             .foregroundColor(.secondary)
                     }
@@ -146,9 +148,9 @@ struct DetailView: View {
         .padding(.top, 16)
     }
     
-    private var tagsView: some View {
+    private func tagsView(_ tags: [String]) -> some View {
         FlowLayout(spacing: 8) {
-            ForEach(question.tags, id: \.self) { tag in
+            ForEach(tags, id: \.self) { tag in
                 Text(tag)
                     .font(.caption)
                     .foregroundColor(Color.stackOverflowOrange)
@@ -184,27 +186,6 @@ struct DetailView: View {
                 Divider()
             }
         }
-    }
-    
-    private func formatReputation(_ rep: Int) -> String {
-        if rep >= 1_000_000 {
-            return "\(rep / 1_000_000)m"
-        } else if rep >= 1_000 {
-            return "\(rep / 1_000)k"
-        }
-        return "\(rep)"
-    }
-    
-    private func htmlToPlainText(_ html: String) -> String {
-        guard let data = html.data(using: .utf8),
-              let attributedString = try? NSAttributedString(
-                data: data,
-                options: [.documentType: NSAttributedString.DocumentType.html],
-                documentAttributes: nil
-              ) else {
-            return html
-        }
-        return attributedString.string.trimmingCharacters(in: .whitespacesAndNewlines)
     }
 }
 
@@ -267,10 +248,10 @@ struct AnswerRow: View {
             .frame(width: 50)
             
             VStack(alignment: .leading, spacing: 12) {
-                Text(htmlToPlainText(answer.bodyHtml))
+                Text(answer.bodyHtml.htmlStripped)
                     .font(.body)
                 
-                Text("Answered \(answer.createdDate)")
+                Text("Answered \(answer.createdTimestamp.formattedDate)")
                     .font(.caption)
                     .foregroundColor(.secondary)
                 
@@ -289,7 +270,7 @@ struct AnswerRow: View {
                             .foregroundColor(Color.linkBlue)
                         
                         if let rep = answer.author.reputation {
-                            Text(formatReputation(Int(truncating: rep)))
+                            Text(Int(truncating: rep).formattedReputation)
                                 .font(.caption2)
                                 .foregroundColor(.secondary)
                         }
@@ -298,27 +279,6 @@ struct AnswerRow: View {
             }
         }
         .padding(.vertical, 8)
-    }
-    
-    private func formatReputation(_ rep: Int) -> String {
-        if rep >= 1_000_000 {
-            return "\(rep / 1_000_000)m"
-        } else if rep >= 1_000 {
-            return "\(rep / 1_000)k"
-        }
-        return "\(rep)"
-    }
-    
-    private func htmlToPlainText(_ html: String) -> String {
-        guard let data = html.data(using: .utf8),
-              let attributedString = try? NSAttributedString(
-                data: data,
-                options: [.documentType: NSAttributedString.DocumentType.html],
-                documentAttributes: nil
-              ) else {
-            return html
-        }
-        return attributedString.string.trimmingCharacters(in: .whitespacesAndNewlines)
     }
 }
 

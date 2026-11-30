@@ -20,6 +20,7 @@ interface AppComponent {
     
     val searchQuestionsUseCase: SearchQuestionsUseCase
     val getQuestionDetailUseCase: GetQuestionDetailUseCase
+    val questionRepository: QuestionRepository
     val networkMonitor: NetworkMonitor
 }
 

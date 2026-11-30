@@ -3,6 +3,7 @@ package com.adonis.stackoverflow.presentation.detail
 import com.adonis.stackoverflow.domain.model.DataResult
 import com.adonis.stackoverflow.domain.model.Question
 import com.adonis.stackoverflow.domain.network.NetworkMonitor
+import com.adonis.stackoverflow.domain.repository.QuestionRepository
 import com.adonis.stackoverflow.domain.usecase.GetQuestionDetailUseCase
 import com.adonis.stackoverflow.presentation.common.UiState
 import kotlinx.collections.immutable.toImmutableList
@@ -18,12 +19,14 @@ import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 
 class DetailStateHolder(
-    private val question: Question,
+    private val questionId: Int,
+    private val initialQuestion: Question?,
+    private val repository: QuestionRepository,
     private val getQuestionDetailUseCase: GetQuestionDetailUseCase,
     private val networkMonitor: NetworkMonitor,
     private val scope: CoroutineScope
 ) {
-    private val _uiState = MutableStateFlow(DetailUiState(question = question))
+    private val _uiState = MutableStateFlow(DetailUiState(question = initialQuestion))
     val uiState: StateFlow<DetailUiState> = _uiState.asStateFlow()
     
     private val _onNavigateBack = MutableSharedFlow<Unit>()
@@ -31,15 +34,28 @@ class DetailStateHolder(
     
     private var loadJob: Job? = null
     
-    fun loadAnswers() {
+    fun loadDetail() {
         if (!networkMonitor.isCurrentlyConnected()) {
-            _uiState.update { it.copy(answersResult = UiState.Error("No internet connection")) }
+            _uiState.update { 
+                it.copy(answersResult = UiState.Error(DataResult.Error.NetworkUnavailable)) 
+            }
             return
         }
         
         loadJob?.cancel()
         loadJob = scope.launch {
             _uiState.update { it.copy(answersResult = UiState.Loading) }
+            
+            val question = _uiState.value.question ?: when (val result = repository.getQuestion(questionId)) {
+                is DataResult.Success -> {
+                    _uiState.update { it.copy(question = result.data) }
+                    result.data
+                }
+                is DataResult.Error -> {
+                    _uiState.update { it.copy(answersResult = UiState.Error(result)) }
+                    return@launch
+                }
+            }
             
             when (val result = getQuestionDetailUseCase(question.id)) {
                 is DataResult.Success -> {
@@ -49,14 +65,14 @@ class DetailStateHolder(
                 }
                 is DataResult.Error -> {
                     _uiState.update { 
-                        it.copy(answersResult = UiState.Error(result.toErrorMessage()))
+                        it.copy(answersResult = UiState.Error(result))
                     }
                 }
             }
         }
     }
     
-    fun retry() = loadAnswers()
+    fun retry() = loadDetail()
     
     fun changeSortOrder(sortOrder: AnswerSortOrder) {
         _uiState.update { it.copy(sortOrder = sortOrder) }
@@ -70,12 +86,5 @@ class DetailStateHolder(
         scope.launch {
             _onNavigateBack.emit(Unit)
         }
-    }
-    
-    private fun DataResult.Error.toErrorMessage(): String = when (this) {
-        is DataResult.Error.NetworkUnavailable -> "No internet connection"
-        is DataResult.Error.HttpError -> "HTTP $code: $message"
-        is DataResult.Error.ApiError -> message
-        is DataResult.Error.Unknown -> throwable.message ?: "Unknown error"
     }
 }

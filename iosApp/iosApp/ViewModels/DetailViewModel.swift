@@ -11,29 +11,32 @@ class DetailViewModel: ObservableObject {
     private var stateTask: Task<Void, Never>?
     private var navigationTask: Task<Void, Never>?
     
-    init(question: Question, getQuestionDetailUseCase: GetQuestionDetailUseCase, networkMonitor: NetworkMonitor) {
+    init(
+        questionId: Int32,
+        initialQuestion: Question?,
+        repository: QuestionRepository,
+        getQuestionDetailUseCase: GetQuestionDetailUseCase,
+        networkMonitor: NetworkMonitor
+    ) {
         self.scope = ViewModelScope()
         self.stateHolder = DetailStateHolder(
-            question: question,
+            questionId: questionId,
+            initialQuestion: initialQuestion,
+            repository: repository,
             getQuestionDetailUseCase: getQuestionDetailUseCase,
             networkMonitor: networkMonitor,
             scope: scope
         )
-        // Get initial state from StateHolder
         self.uiState = stateHolder.uiState.value
         observeState()
         observeNavigation()
-        stateHolder.loadAnswers()
+        stateHolder.loadDetail()
     }
     
     deinit {
         stateTask?.cancel()
         navigationTask?.cancel()
         scope.cancel()
-    }
-    
-    func loadAnswers() {
-        stateHolder.loadAnswers()
     }
     
     func retry() {

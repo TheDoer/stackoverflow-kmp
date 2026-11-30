@@ -13,6 +13,7 @@ import kotlin.coroutines.cancellation.CancellationException
 
 interface StackOverflowApi {
     suspend fun searchQuestions(query: String, pageSize: Int = 20): DataResult<SearchResponseDto>
+    suspend fun getQuestion(questionId: Int): DataResult<SearchResponseDto>
     suspend fun getQuestionAnswers(questionId: Int, pageSize: Int = 100): DataResult<AnswersResponseDto>
 }
 
@@ -32,6 +33,26 @@ class StackOverflowApiImpl(
                 parameter("order", "desc")
                 parameter("sort", "activity")
                 parameter("title", query)
+                parameter("site", SITE)
+                parameter("filter", FILTER)
+            }
+            
+            if (response.status.isSuccess()) {
+                val body = response.body<SearchResponseDto>()
+                if (body.errorId != null) {
+                    DataResult.Error.ApiError(body.errorMessage ?: "Unknown API error")
+                } else {
+                    DataResult.Success(body)
+                }
+            } else {
+                DataResult.Error.HttpError(response.status.value, response.status.description)
+            }
+        }
+    }
+    
+    override suspend fun getQuestion(questionId: Int): DataResult<SearchResponseDto> {
+        return safeApiCall {
+            val response = client.get("/2.3/questions/$questionId") {
                 parameter("site", SITE)
                 parameter("filter", FILTER)
             }

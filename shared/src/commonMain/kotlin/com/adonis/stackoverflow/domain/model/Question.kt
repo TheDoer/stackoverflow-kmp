@@ -12,8 +12,6 @@ data class Question(
     val acceptedAnswerId: Int?,
     val tags: List<String>,
     val author: Owner,
-    val askedDate: String,
-    val lastActiveDate: String,
     val askedTimestamp: Long,
     val lastActiveTimestamp: Long
 )
@@ -25,7 +23,6 @@ data class Answer(
     val voteCount: Int,
     val isAccepted: Boolean,
     val author: Owner,
-    val createdDate: String,
     val createdTimestamp: Long
 )
 
