@@ -315,18 +315,20 @@ private fun SearchContent(
                         Box(
                             modifier = Modifier
                                 .fillMaxWidth()
-                                .padding(Dimens.spacingLarge),
+                                .padding(vertical = Dimens.spacingXLarge),
                             contentAlignment = Alignment.Center
                         ) {
                             if (uiState.isLoadingMore) {
                                 CircularProgressIndicator(
                                     color = StackOverflowOrange,
-                                    modifier = Modifier.size(24.dp)
+                                    modifier = Modifier.size(Dimens.iconLarge)
                                 )
                             }
                         }
                     }
                 }
+                
+                item { Spacer(modifier = Modifier.height(Dimens.spacingLarge)) }
             }
         }
     }

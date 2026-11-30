@@ -162,6 +162,7 @@ struct SearchView: View {
                     }
                     Spacer()
                 }
+                .padding(.vertical, 24)
                 .listRowSeparator(.hidden)
                 .onAppear {
                     viewModel.loadMore()
