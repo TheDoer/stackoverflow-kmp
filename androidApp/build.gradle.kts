@@ -114,10 +114,6 @@ dependencies {
     implementation(libs.coil.compose)
     implementation(libs.coil.network.ktor)
     
-    // HTML Rendering
-    implementation(libs.markwon.core)
-    implementation(libs.markwon.html)
-    
     // Serialization (for navigation args)
     implementation(libs.kotlinx.serialization.json)
     

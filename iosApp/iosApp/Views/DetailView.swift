@@ -120,8 +120,7 @@ struct DetailView: View {
                 .font(.caption)
                 .foregroundColor(.secondary)
             
-            Text(question.bodyHtml.htmlStripped)
-                .font(.body)
+            ContentBlockView(blocks: question.body)
             
             tagsView(question.tags)
             
@@ -257,7 +256,15 @@ struct AnswerRow: View {
     private var accessibilityDescription: String {
         let acceptedText = answer.isAccepted ? "Accepted answer. " : ""
         let votesText = answer.voteCount == 1 ? "1 vote" : "\(answer.voteCount) votes"
-        return "\(acceptedText)\(votesText). \(answer.bodyHtml.htmlStripped). Answered by \(answer.author.displayName)"
+        let bodyText = answer.body.compactMap { block -> String? in
+            if let paragraph = block as? ContentBlock.Paragraph {
+                return paragraph.text
+            } else if let code = block as? ContentBlock.Code {
+                return code.code
+            }
+            return nil
+        }.joined(separator: " ")
+        return "\(acceptedText)\(votesText). \(bodyText). Answered by \(answer.author.displayName)"
     }
     
     var body: some View {
@@ -280,8 +287,7 @@ struct AnswerRow: View {
             .accessibilityHidden(true)
             
             VStack(alignment: .leading, spacing: 12) {
-                Text(answer.bodyHtml.htmlStripped)
-                    .font(.body)
+                ContentBlockView(blocks: answer.body)
                 
                 Text("Answered \(answer.createdTimestamp.formattedDate)")
                     .font(.caption)

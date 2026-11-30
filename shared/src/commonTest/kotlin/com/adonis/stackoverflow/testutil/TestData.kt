@@ -1,6 +1,7 @@
 package com.adonis.stackoverflow.testutil
 
 import com.adonis.stackoverflow.domain.model.Answer
+import com.adonis.stackoverflow.domain.model.ContentBlock
 import com.adonis.stackoverflow.domain.model.Owner
 import com.adonis.stackoverflow.domain.model.Question
 
@@ -21,7 +22,7 @@ object TestData {
     fun createQuestion(
         id: Int = 1,
         title: String = "Test Question",
-        bodyHtml: String = "<p>Test body</p>",
+        body: List<ContentBlock> = listOf(ContentBlock.Paragraph("Test body")),
         bodyPreview: String = "Test body preview",
         tags: List<String> = listOf("kotlin", "android"),
         voteCount: Int = 10,
@@ -35,7 +36,7 @@ object TestData {
     ) = Question(
         id = id,
         title = title,
-        bodyHtml = bodyHtml,
+        body = body,
         bodyPreview = bodyPreview,
         tags = tags,
         voteCount = voteCount,
@@ -51,7 +52,7 @@ object TestData {
     fun createAnswer(
         id: Int = 1,
         questionId: Int = 1,
-        bodyHtml: String = "<p>Test answer</p>",
+        body: List<ContentBlock> = listOf(ContentBlock.Paragraph("Test answer")),
         voteCount: Int = 5,
         isAccepted: Boolean = false,
         createdTimestamp: Long = 1700000000L,
@@ -59,7 +60,7 @@ object TestData {
     ) = Answer(
         id = id,
         questionId = questionId,
-        bodyHtml = bodyHtml,
+        body = body,
         voteCount = voteCount,
         isAccepted = isAccepted,
         createdTimestamp = createdTimestamp,
@@ -80,7 +81,7 @@ object TestData {
         return (1..count).map { index ->
             createAnswer(
                 id = index,
-                bodyHtml = "<p>Answer $index</p>",
+                body = listOf(ContentBlock.Paragraph("Answer $index")),
                 voteCount = (count - index) * 5,
                 isAccepted = hasAccepted && index == 1
             )

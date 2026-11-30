@@ -3,7 +3,7 @@ package com.adonis.stackoverflow.domain.model
 data class Question(
     val id: Int,
     val title: String,
-    val bodyHtml: String,
+    val body: List<ContentBlock>,
     val bodyPreview: String,
     val answerCount: Int,
     val voteCount: Int,
@@ -19,7 +19,7 @@ data class Question(
 data class Answer(
     val id: Int,
     val questionId: Int,
-    val bodyHtml: String,
+    val body: List<ContentBlock>,
     val voteCount: Int,
     val isAccepted: Boolean,
     val author: Owner,

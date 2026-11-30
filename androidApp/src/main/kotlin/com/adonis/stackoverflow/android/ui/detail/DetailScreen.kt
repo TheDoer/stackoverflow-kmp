@@ -55,7 +55,7 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import coil3.compose.AsyncImage
 import com.adonis.stackoverflow.android.R
-import com.adonis.stackoverflow.android.ui.components.HtmlText
+import com.adonis.stackoverflow.android.ui.components.ContentBlockRenderer
 import com.adonis.stackoverflow.android.ui.components.NoNetworkDialog
 import com.adonis.stackoverflow.android.ui.theme.AcceptedGreen
 import com.adonis.stackoverflow.android.ui.theme.Dimens
@@ -247,7 +247,7 @@ private fun QuestionHeader(question: Question, tags: List<String>) {
         
         Spacer(modifier = Modifier.height(Dimens.spacingLarge))
         
-        HtmlText(html = question.bodyHtml, modifier = Modifier.fillMaxWidth())
+        ContentBlockRenderer(blocks = question.body, modifier = Modifier.fillMaxWidth())
         
         Spacer(modifier = Modifier.height(Dimens.spacingLarge))
         
@@ -443,7 +443,7 @@ private fun AnswerItem(answer: Answer) {
         }
         
         Column(modifier = Modifier.weight(1f)) {
-            HtmlText(html = answer.bodyHtml, modifier = Modifier.fillMaxWidth())
+            ContentBlockRenderer(blocks = answer.body, modifier = Modifier.fillMaxWidth())
             
             Spacer(modifier = Modifier.height(Dimens.spacingMedium))
             
