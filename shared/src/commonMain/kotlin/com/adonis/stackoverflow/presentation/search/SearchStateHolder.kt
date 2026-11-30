@@ -29,6 +29,7 @@ class SearchStateHolder(
     val navigateToDetail: SharedFlow<Question> = _navigateToDetail.asSharedFlow()
     
     private var searchJob: Job? = null
+    private var loadMoreJob: Job? = null
     
     fun updateQuery(query: String) {
         _uiState.update { it.copy(query = query) }
@@ -46,12 +47,15 @@ class SearchStateHolder(
         }
         
         searchJob?.cancel()
+        loadMoreJob?.cancel()
+        
         searchJob = scope.launch {
             _uiState.update { 
                 it.copy(
                     questionsResult = UiState.Loading,
                     currentPage = 1,
-                    hasMore = false
+                    hasMore = false,
+                    isLoadingMore = false
                 ) 
             }
             
@@ -81,7 +85,8 @@ class SearchStateHolder(
         
         val nextPage = state.currentPage + 1
         
-        scope.launch {
+        loadMoreJob?.cancel()
+        loadMoreJob = scope.launch {
             _uiState.update { it.copy(isLoadingMore = true) }
             
             when (val result = searchQuestionsUseCase(state.query, page = nextPage)) {
@@ -98,7 +103,12 @@ class SearchStateHolder(
                     }
                 }
                 is DataResult.Error -> {
-                    _uiState.update { it.copy(isLoadingMore = false) }
+                    _uiState.update { 
+                        it.copy(
+                            isLoadingMore = false,
+                            loadMoreError = result
+                        ) 
+                    }
                 }
             }
         }
@@ -107,7 +117,11 @@ class SearchStateHolder(
     fun retry() = search()
     
     fun clearError() {
-        _uiState.update { it.copy(questionsResult = UiState.Default) }
+        _uiState.update { it.copy(questionsResult = UiState.Default, loadMoreError = null) }
+    }
+    
+    fun clearLoadMoreError() {
+        _uiState.update { it.copy(loadMoreError = null) }
     }
     
     fun selectQuestion(question: Question) {
