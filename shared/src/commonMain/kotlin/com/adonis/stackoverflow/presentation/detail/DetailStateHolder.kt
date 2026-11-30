@@ -3,7 +3,6 @@ package com.adonis.stackoverflow.presentation.detail
 import com.adonis.stackoverflow.domain.model.DataResult
 import com.adonis.stackoverflow.domain.model.Question
 import com.adonis.stackoverflow.domain.network.NetworkMonitor
-import com.adonis.stackoverflow.domain.repository.QuestionRepository
 import com.adonis.stackoverflow.domain.usecase.GetQuestionDetailUseCase
 import com.adonis.stackoverflow.presentation.common.UiState
 import kotlinx.collections.immutable.toImmutableList
@@ -21,7 +20,6 @@ import kotlinx.coroutines.launch
 class DetailStateHolder(
     private val questionId: Int,
     private val initialQuestion: Question?,
-    private val repository: QuestionRepository,
     private val getQuestionDetailUseCase: GetQuestionDetailUseCase,
     private val networkMonitor: NetworkMonitor,
     private val scope: CoroutineScope
@@ -46,21 +44,13 @@ class DetailStateHolder(
         loadJob = scope.launch {
             _uiState.update { it.copy(answersResult = UiState.Loading) }
             
-            val question = _uiState.value.question ?: when (val result = repository.getQuestion(questionId)) {
-                is DataResult.Success -> {
-                    _uiState.update { it.copy(question = result.data) }
-                    result.data
-                }
-                is DataResult.Error -> {
-                    _uiState.update { it.copy(answersResult = UiState.Error(result)) }
-                    return@launch
-                }
-            }
-            
-            when (val result = getQuestionDetailUseCase(question.id)) {
+            when (val result = getQuestionDetailUseCase(questionId, _uiState.value.question)) {
                 is DataResult.Success -> {
                     _uiState.update { 
-                        it.copy(answersResult = UiState.Success(result.data.toImmutableList()))
+                        it.copy(
+                            question = result.data.question,
+                            answersResult = UiState.Success(result.data.answers.toImmutableList())
+                        )
                     }
                 }
                 is DataResult.Error -> {

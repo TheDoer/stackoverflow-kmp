@@ -14,7 +14,6 @@ class DetailViewModel: ObservableObject {
     init(
         questionId: Int32,
         initialQuestion: Question?,
-        repository: QuestionRepository,
         getQuestionDetailUseCase: GetQuestionDetailUseCase,
         networkMonitor: NetworkMonitor
     ) {
@@ -22,7 +21,6 @@ class DetailViewModel: ObservableObject {
         self.stateHolder = DetailStateHolder(
             questionId: questionId,
             initialQuestion: initialQuestion,
-            repository: repository,
             getQuestionDetailUseCase: getQuestionDetailUseCase,
             networkMonitor: networkMonitor,
             scope: scope
