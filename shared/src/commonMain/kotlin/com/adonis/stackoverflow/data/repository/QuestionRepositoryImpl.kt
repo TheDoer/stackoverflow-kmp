@@ -4,6 +4,7 @@ import com.adonis.stackoverflow.data.api.StackOverflowApi
 import com.adonis.stackoverflow.data.mapper.toDomain
 import com.adonis.stackoverflow.domain.model.Answer
 import com.adonis.stackoverflow.domain.model.DataResult
+import com.adonis.stackoverflow.domain.model.PaginatedResult
 import com.adonis.stackoverflow.domain.model.Question
 import com.adonis.stackoverflow.domain.model.map
 import com.adonis.stackoverflow.domain.repository.QuestionRepository
@@ -12,9 +13,12 @@ class QuestionRepositoryImpl(
     private val api: StackOverflowApi
 ) : QuestionRepository {
     
-    override suspend fun searchQuestions(query: String): DataResult<List<Question>> {
-        return api.searchQuestions(query).map { response ->
-            response.items.map { it.toDomain() }
+    override suspend fun searchQuestions(query: String, page: Int): DataResult<PaginatedResult<Question>> {
+        return api.searchQuestions(query, page).map { response ->
+            PaginatedResult(
+                items = response.items.map { it.toDomain() },
+                hasMore = response.hasMore
+            )
         }
     }
     
