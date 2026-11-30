@@ -20,7 +20,6 @@
     <string name="answered_full">Answered %s</string>
     <string name="asked_full">Asked %s</string>
     <string name="active_full">Active %s</string>
-    <string name="question_metadata">Asked %1$s   Active %2$s   Viewed %3$d times</string>
     
     <plurals name="answers_header">
         <item quantity="one">%d Answer</item>

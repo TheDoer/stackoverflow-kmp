@@ -51,7 +51,10 @@ import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.text.SpanStyle
+import androidx.compose.ui.text.buildAnnotatedString
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.withStyle
 import androidx.compose.ui.unit.dp
 import coil3.compose.AsyncImage
 import com.adonis.stackoverflow.android.R
@@ -240,15 +243,22 @@ private fun QuestionHeader(question: Question, tags: List<String>) {
         
         Spacer(modifier = Modifier.height(Dimens.spacingMedium))
         
+        val asked = question.askedTimestamp.toRelativeTime()
+        val active = question.lastActiveTimestamp.toRelativeTime()
+        val labelColor = MaterialTheme.colorScheme.onSurfaceVariant
+        val valueColor = MaterialTheme.colorScheme.onSurface
+        val label = SpanStyle(color = labelColor, fontWeight = FontWeight.Normal)
+        val value = SpanStyle(color = valueColor, fontWeight = FontWeight.Bold)
         Text(
-            text = stringResource(
-                R.string.question_metadata,
-                question.askedTimestamp.toRelativeTime(),
-                question.lastActiveTimestamp.toRelativeTime(),
-                question.viewCount
-            ),
-            style = MaterialTheme.typography.labelSmall,
-            color = MaterialTheme.colorScheme.onSurfaceVariant
+            text = buildAnnotatedString {
+                withStyle(label) { append("Asked ") }
+                withStyle(value) { append(asked) }
+                withStyle(label) { append("   Active ") }
+                withStyle(value) { append(active) }
+                withStyle(label) { append("   Viewed ") }
+                withStyle(value) { append("${question.viewCount} times") }
+            },
+            style = MaterialTheme.typography.labelSmall
         )
         
         Spacer(modifier = Modifier.height(Dimens.spacingLarge))

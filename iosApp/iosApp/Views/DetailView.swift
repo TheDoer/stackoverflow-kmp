@@ -116,13 +116,14 @@ struct DetailView: View {
                 .foregroundColor(.primary)
                 .accessibilityAddTraits(.isHeader)
 
-            Text(Strings.Detail.metadata(
-                asked: question.askedTimestamp.relativeTime,
-                active: question.lastActiveTimestamp.relativeTime,
-                views: question.viewCount
-            ))
-                .font(.caption)
-                .foregroundColor(.secondary)
+            (
+                Text("Asked ").font(.caption).foregroundColor(.secondary)
+                + Text(question.askedTimestamp.relativeTime).font(.caption).fontWeight(.bold).foregroundColor(.primary)
+                + Text("   Active ").font(.caption).foregroundColor(.secondary)
+                + Text(question.lastActiveTimestamp.relativeTime).font(.caption).fontWeight(.bold).foregroundColor(.primary)
+                + Text("   Viewed ").font(.caption).foregroundColor(.secondary)
+                + Text("\(question.viewCount) times").font(.caption).fontWeight(.bold).foregroundColor(.primary)
+            )
 
             ContentBlockView(blocks: question.body)
 
