@@ -19,6 +19,7 @@ import kotlin.test.BeforeTest
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertFalse
+import kotlin.test.assertNull
 import kotlin.test.assertTrue
 
 @OptIn(ExperimentalCoroutinesApi::class)
@@ -158,6 +159,69 @@ class SearchStateHolderTest {
         testDispatcher.scheduler.advanceUntilIdle()
         
         assertEquals(0, repository.searchQuestionsCallCount)
+    }
+    
+    @Test
+    fun loadMore_onError_setsLoadMoreError() = runTest {
+        val questions = TestData.createQuestionList(5)
+        repository.searchQuestionsResult = DataResult.Success(
+            PaginatedResult(questions, hasMore = true)
+        )
+        
+        stateHolder.updateQuery("kotlin")
+        stateHolder.search()
+        testDispatcher.scheduler.advanceUntilIdle()
+        
+        repository.searchQuestionsResult = DataResult.Error.HttpError(500, "Server Error")
+        
+        stateHolder.loadMore()
+        testDispatcher.scheduler.advanceUntilIdle()
+        
+        val state = stateHolder.uiState.value
+        assertFalse(state.isLoadingMore)
+        assertTrue(state.loadMoreError is DataResult.Error.HttpError)
+        assertEquals(5, state.questions.size)
+    }
+    
+    @Test
+    fun search_cancelsLoadMore() = runTest {
+        val questions = TestData.createQuestionList(5)
+        repository.searchQuestionsResult = DataResult.Success(
+            PaginatedResult(questions, hasMore = true)
+        )
+        
+        stateHolder.updateQuery("kotlin")
+        stateHolder.search()
+        testDispatcher.scheduler.advanceUntilIdle()
+        
+        stateHolder.loadMore()
+        
+        stateHolder.updateQuery("android")
+        stateHolder.search()
+        testDispatcher.scheduler.advanceUntilIdle()
+        
+        val state = stateHolder.uiState.value
+        assertFalse(state.isLoadingMore)
+    }
+    
+    @Test
+    fun clearLoadMoreError_clearsError() = runTest {
+        val questions = TestData.createQuestionList(5)
+        repository.searchQuestionsResult = DataResult.Success(
+            PaginatedResult(questions, hasMore = true)
+        )
+        
+        stateHolder.updateQuery("kotlin")
+        stateHolder.search()
+        testDispatcher.scheduler.advanceUntilIdle()
+        
+        repository.searchQuestionsResult = DataResult.Error.HttpError(500, "Server Error")
+        stateHolder.loadMore()
+        testDispatcher.scheduler.advanceUntilIdle()
+        
+        stateHolder.clearLoadMoreError()
+        
+        assertNull(stateHolder.uiState.value.loadMoreError)
     }
     
     @Test

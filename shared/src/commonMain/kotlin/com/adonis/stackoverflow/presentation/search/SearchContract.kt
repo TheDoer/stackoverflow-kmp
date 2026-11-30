@@ -13,7 +13,8 @@ data class SearchUiState(
     val questionsResult: UiState<ImmutableList<Question>> = UiState.Default,
     val currentPage: Int = 1,
     val hasMore: Boolean = false,
-    val isLoadingMore: Boolean = false
+    val isLoadingMore: Boolean = false,
+    val loadMoreError: DataResult.Error? = null
 ) {
     val isLoading: Boolean
         get() = questionsResult is UiState.Loading

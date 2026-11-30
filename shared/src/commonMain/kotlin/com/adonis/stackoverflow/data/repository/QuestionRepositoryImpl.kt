@@ -23,9 +23,16 @@ class QuestionRepositoryImpl(
     }
     
     override suspend fun getQuestion(questionId: Int): DataResult<Question> {
-        return api.getQuestion(questionId).map { response ->
-            response.items.firstOrNull()?.toDomain()
-                ?: throw NoSuchElementException("Question not found")
+        return when (val result = api.getQuestion(questionId)) {
+            is DataResult.Success -> {
+                val question = result.data.items.firstOrNull()?.toDomain()
+                if (question != null) {
+                    DataResult.Success(question)
+                } else {
+                    DataResult.Error.ApiError("Question $questionId not found")
+                }
+            }
+            is DataResult.Error -> result
         }
     }
     
