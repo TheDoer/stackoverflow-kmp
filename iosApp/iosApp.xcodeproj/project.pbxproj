@@ -17,6 +17,8 @@
 		A1B2C3D40001000100010009 /* DetailViewModel.swift in Sources */ = {isa = PBXBuildFile; fileRef = A1B2C3D4000100010001000A /* DetailViewModel.swift */; };
 		A1B2C3D4000100010001000B /* ViewModelScope.swift in Sources */ = {isa = PBXBuildFile; fileRef = A1B2C3D4000100010001000C /* ViewModelScope.swift */; };
 		A1B2C3D4000100010001000D /* Colors.swift in Sources */ = {isa = PBXBuildFile; fileRef = A1B2C3D4000100010001000E /* Colors.swift */; };
+		B1B2C3D40001000100010001 /* ContentBlockView.swift in Sources */ = {isa = PBXBuildFile; fileRef = B1B2C3D40001000100010002 /* ContentBlockView.swift */; };
+		B1B2C3D40001000100010003 /* String+Formatting.swift in Sources */ = {isa = PBXBuildFile; fileRef = B1B2C3D40001000100010004 /* String+Formatting.swift */; };
 /* End PBXBuildFile section */
 
 /* Begin PBXFileReference section */
@@ -32,6 +34,8 @@
 		A1B2C3D4000100010001000A /* DetailViewModel.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DetailViewModel.swift; sourceTree = "<group>"; };
 		A1B2C3D4000100010001000C /* ViewModelScope.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ViewModelScope.swift; sourceTree = "<group>"; };
 		A1B2C3D4000100010001000E /* Colors.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Colors.swift; sourceTree = "<group>"; };
+		B1B2C3D40001000100010002 /* ContentBlockView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ContentBlockView.swift; sourceTree = "<group>"; };
+		B1B2C3D40001000100010004 /* String+Formatting.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "String+Formatting.swift"; sourceTree = "<group>"; };
 /* End PBXFileReference section */
 
 /* Begin PBXFrameworksBuildPhase section */
@@ -68,6 +72,7 @@
 				2152FB032600AC8F00CF470E /* StackOverflowApp.swift */,
 				2152FB052600AC8F00CF470E /* ContentView.swift */,
 				2152FB0C2600AC9000CF470E /* Info.plist */,
+				B1B2C3D40001000100010005 /* Extensions */,
 				A1B2C3D40001000100010010 /* Views */,
 				A1B2C3D40001000100010011 /* ViewModels */,
 				7555FF8C242A565B00829871 /* Resources */,
@@ -97,8 +102,17 @@
 				A1B2C3D40001000100010002 /* SearchView.swift */,
 				A1B2C3D40001000100010004 /* DetailView.swift */,
 				A1B2C3D40001000100010006 /* NoNetworkDialog.swift */,
+				B1B2C3D40001000100010002 /* ContentBlockView.swift */,
 			);
 			path = Views;
+			sourceTree = "<group>";
+		};
+		B1B2C3D40001000100010005 /* Extensions */ = {
+			isa = PBXGroup;
+			children = (
+				B1B2C3D40001000100010004 /* String+Formatting.swift */,
+			);
+			path = Extensions;
 			sourceTree = "<group>";
 		};
 		A1B2C3D40001000100010011 /* ViewModels */ = {
@@ -194,7 +208,7 @@
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 			shellPath = /bin/sh;
-			shellScript = "cd \"$SRCROOT/..\"\n./gradlew :shared:embedAndSignAppleFrameworkForXcode\n";
+			shellScript = "if [ -x \"/Applications/Android Studio.app/Contents/jbr/Contents/Home/bin/java\" ]; then\n  export JAVA_HOME=\"/Applications/Android Studio.app/Contents/jbr/Contents/Home\"\nfi\ncd \"$SRCROOT/..\"\n./gradlew :shared:embedAndSignAppleFrameworkForXcode\n";
 		};
 /* End PBXShellScriptBuildPhase section */
 
@@ -212,6 +226,8 @@
 				A1B2C3D40001000100010009 /* DetailViewModel.swift in Sources */,
 				A1B2C3D4000100010001000B /* ViewModelScope.swift in Sources */,
 				A1B2C3D4000100010001000D /* Colors.swift in Sources */,
+				B1B2C3D40001000100010001 /* ContentBlockView.swift in Sources */,
+				B1B2C3D40001000100010003 /* String+Formatting.swift in Sources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
@@ -254,7 +270,7 @@
 				DEBUG_INFORMATION_FORMAT = dwarf;
 				ENABLE_STRICT_OBJC_MSGSEND = YES;
 				ENABLE_TESTABILITY = YES;
-				ENABLE_USER_SCRIPT_SANDBOXING = YES;
+				ENABLE_USER_SCRIPT_SANDBOXING = NO;
 				GCC_C_LANGUAGE_STANDARD = gnu11;
 				GCC_DYNAMIC_NO_PIC = NO;
 				GCC_NO_COMMON_BLOCKS = YES;
@@ -316,7 +332,7 @@
 				DEBUG_INFORMATION_FORMAT = "dwarf-with-dsym";
 				ENABLE_NS_ASSERTIONS = NO;
 				ENABLE_STRICT_OBJC_MSGSEND = YES;
-				ENABLE_USER_SCRIPT_SANDBOXING = YES;
+				ENABLE_USER_SCRIPT_SANDBOXING = NO;
 				GCC_C_LANGUAGE_STANDARD = gnu11;
 				GCC_NO_COMMON_BLOCKS = YES;
 				GCC_WARN_64_TO_32_BIT_CONVERSION = YES;

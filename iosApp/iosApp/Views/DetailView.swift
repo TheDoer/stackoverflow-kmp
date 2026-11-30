@@ -156,7 +156,7 @@ struct DetailView: View {
         .padding(.top, 16)
     }
     
-    private func authorAccessibilityLabel(_ author: Author) -> String {
+    private func authorAccessibilityLabel(_ author: Owner) -> String {
         if let rep = author.reputation {
             return "Asked by \(author.displayName), \(Int(truncating: rep).formattedReputation) reputation"
         }
@@ -256,13 +256,13 @@ struct AnswerRow: View {
     private var accessibilityDescription: String {
         let acceptedText = answer.isAccepted ? "Accepted answer. " : ""
         let votesText = answer.voteCount == 1 ? "1 vote" : "\(answer.voteCount) votes"
-        let bodyText = answer.body.compactMap { block -> String? in
-            if let paragraph = block as? ContentBlock.Paragraph {
+        let bodyText = answer.body.map { block -> String in
+            switch onEnum(of: block) {
+            case .paragraph(let paragraph):
                 return paragraph.text
-            } else if let code = block as? ContentBlock.Code {
+            case .code(let code):
                 return code.code
             }
-            return nil
         }.joined(separator: " ")
         return "\(acceptedText)\(votesText). \(bodyText). Answered by \(answer.author.displayName)"
     }

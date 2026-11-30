@@ -7,11 +7,12 @@ struct ContentBlockView: View {
     var body: some View {
         VStack(alignment: .leading, spacing: 12) {
             ForEach(Array(blocks.enumerated()), id: \.offset) { _, block in
-                if let paragraph = block as? ContentBlock.Paragraph {
+                switch onEnum(of: block) {
+                case .paragraph(let paragraph):
                     Text(paragraph.text)
                         .font(.body)
                         .foregroundColor(.primary)
-                } else if let code = block as? ContentBlock.Code {
+                case .code(let code):
                     CodeBlockView(code: code.code)
                 }
             }
