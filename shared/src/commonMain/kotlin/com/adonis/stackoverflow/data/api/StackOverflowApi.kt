@@ -12,7 +12,7 @@ import kotlinx.io.IOException
 import kotlin.coroutines.cancellation.CancellationException
 
 interface StackOverflowApi {
-    suspend fun searchQuestions(query: String, pageSize: Int = 20): DataResult<SearchResponseDto>
+    suspend fun searchQuestions(query: String, page: Int = 1, pageSize: Int = 20): DataResult<SearchResponseDto>
     suspend fun getQuestion(questionId: Int): DataResult<SearchResponseDto>
     suspend fun getQuestionAnswers(questionId: Int, pageSize: Int = 100): DataResult<AnswersResponseDto>
 }
@@ -26,9 +26,10 @@ class StackOverflowApiImpl(
         private const val FILTER = "withbody"
     }
     
-    override suspend fun searchQuestions(query: String, pageSize: Int): DataResult<SearchResponseDto> {
+    override suspend fun searchQuestions(query: String, page: Int, pageSize: Int): DataResult<SearchResponseDto> {
         return safeApiCall {
             val response = client.get("/2.3/search/advanced") {
+                parameter("page", page)
                 parameter("pagesize", pageSize)
                 parameter("order", "desc")
                 parameter("sort", "activity")

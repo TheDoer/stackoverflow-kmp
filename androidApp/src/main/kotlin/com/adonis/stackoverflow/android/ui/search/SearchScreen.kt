@@ -123,7 +123,8 @@ fun SearchScreen(
             SearchContent(
                 uiState = uiState,
                 onQuestionClick = { viewModel.selectQuestion(it) },
-                onRetry = { viewModel.retry() }
+                onRetry = { viewModel.retry() },
+                onLoadMore = { viewModel.loadMore() }
             )
         }
     }
@@ -229,7 +230,8 @@ private fun SearchBar(
 private fun SearchContent(
     uiState: SearchUiState,
     onQuestionClick: (Question) -> Unit,
-    onRetry: () -> Unit
+    onRetry: () -> Unit,
+    onLoadMore: () -> Unit
 ) {
     val loadingDescription = stringResource(R.string.cd_loading)
     val error = uiState.error
@@ -303,6 +305,27 @@ private fun SearchContent(
                         onClick = { onQuestionClick(question) }
                     )
                     HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant)
+                }
+                
+                if (uiState.hasMore) {
+                    item(key = "load_more") {
+                        LaunchedEffect(Unit) {
+                            onLoadMore()
+                        }
+                        Box(
+                            modifier = Modifier
+                                .fillMaxWidth()
+                                .padding(Dimens.spacingLarge),
+                            contentAlignment = Alignment.Center
+                        ) {
+                            if (uiState.isLoadingMore) {
+                                CircularProgressIndicator(
+                                    color = StackOverflowOrange,
+                                    modifier = Modifier.size(24.dp)
+                                )
+                            }
+                        }
+                    }
                 }
             }
         }

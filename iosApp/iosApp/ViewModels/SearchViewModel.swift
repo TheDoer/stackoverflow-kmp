@@ -38,6 +38,10 @@ class SearchViewModel: ObservableObject {
         stateHolder.search()
     }
     
+    func loadMore() {
+        stateHolder.loadMore()
+    }
+    
     func retry() {
         stateHolder.retry()
     }

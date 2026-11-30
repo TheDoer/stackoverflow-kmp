@@ -142,14 +142,31 @@ struct SearchView: View {
     }
     
     private var questionList: some View {
-        List(viewModel.uiState.questions, id: \.id) { question in
-            QuestionRow(question: question)
-                .contentShape(Rectangle())
-                .onTapGesture {
-                    viewModel.selectQuestion(question)
+        List {
+            ForEach(viewModel.uiState.questions, id: \.id) { question in
+                QuestionRow(question: question)
+                    .contentShape(Rectangle())
+                    .onTapGesture {
+                        viewModel.selectQuestion(question)
+                    }
+                    .listRowInsets(EdgeInsets(top: 12, leading: 16, bottom: 12, trailing: 16))
+                    .listRowSeparator(.visible)
+            }
+            
+            if viewModel.uiState.hasMore {
+                HStack {
+                    Spacer()
+                    if viewModel.uiState.isLoadingMore {
+                        ProgressView()
+                            .tint(Color.stackOverflowOrange)
+                    }
+                    Spacer()
                 }
-                .listRowInsets(EdgeInsets(top: 12, leading: 16, bottom: 12, trailing: 16))
-                .listRowSeparator(.visible)
+                .listRowSeparator(.hidden)
+                .onAppear {
+                    viewModel.loadMore()
+                }
+            }
         }
         .listStyle(.plain)
     }

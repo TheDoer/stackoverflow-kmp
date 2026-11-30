@@ -26,6 +26,7 @@ class SearchViewModel(
     
     fun updateQuery(query: String) = stateHolder.updateQuery(query)
     fun search() = stateHolder.search()
+    fun loadMore() = stateHolder.loadMore()
     fun retry() = stateHolder.retry()
     fun clearError() = stateHolder.clearError()
     fun selectQuestion(question: Question) = stateHolder.selectQuestion(question)

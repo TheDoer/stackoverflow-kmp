@@ -47,18 +47,58 @@ class SearchStateHolder(
         
         searchJob?.cancel()
         searchJob = scope.launch {
-            _uiState.update { it.copy(questionsResult = UiState.Loading) }
+            _uiState.update { 
+                it.copy(
+                    questionsResult = UiState.Loading,
+                    currentPage = 1,
+                    hasMore = false
+                ) 
+            }
             
-            when (val result = searchQuestionsUseCase(currentQuery)) {
+            when (val result = searchQuestionsUseCase(currentQuery, page = 1)) {
                 is DataResult.Success -> {
                     _uiState.update { 
-                        it.copy(questionsResult = UiState.Success(result.data.toImmutableList()))
+                        it.copy(
+                            questionsResult = UiState.Success(result.data.items.toImmutableList()),
+                            currentPage = 1,
+                            hasMore = result.data.hasMore
+                        )
                     }
                 }
                 is DataResult.Error -> {
                     _uiState.update { 
                         it.copy(questionsResult = UiState.Error(result))
                     }
+                }
+            }
+        }
+    }
+    
+    fun loadMore() {
+        val state = _uiState.value
+        if (state.isLoadingMore || !state.hasMore) return
+        if (!networkMonitor.isCurrentlyConnected()) return
+        
+        val nextPage = state.currentPage + 1
+        
+        scope.launch {
+            _uiState.update { it.copy(isLoadingMore = true) }
+            
+            when (val result = searchQuestionsUseCase(state.query, page = nextPage)) {
+                is DataResult.Success -> {
+                    _uiState.update { current ->
+                        val existingQuestions = current.questions
+                        val newQuestions = (existingQuestions + result.data.items).toImmutableList()
+                        current.copy(
+                            questionsResult = UiState.Success(newQuestions),
+                            currentPage = nextPage,
+                            hasMore = result.data.hasMore,
+                            isLoadingMore = false
+                        )
+                    }
+                }
+                is DataResult.Error -> {
+                    _uiState.update { it.copy(isLoadingMore = false) }
                 }
             }
         }

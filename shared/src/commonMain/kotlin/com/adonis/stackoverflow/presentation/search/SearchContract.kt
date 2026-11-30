@@ -10,7 +10,10 @@ import kotlinx.collections.immutable.persistentListOf
 
 data class SearchUiState(
     val query: String = "",
-    val questionsResult: UiState<ImmutableList<Question>> = UiState.Default
+    val questionsResult: UiState<ImmutableList<Question>> = UiState.Default,
+    val currentPage: Int = 1,
+    val hasMore: Boolean = false,
+    val isLoadingMore: Boolean = false
 ) {
     val isLoading: Boolean
         get() = questionsResult is UiState.Loading
