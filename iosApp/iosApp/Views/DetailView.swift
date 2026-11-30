@@ -262,6 +262,8 @@ struct AnswerRow: View {
                 return paragraph.text
             case .code(let code):
                 return code.code
+            case .image(let image):
+                return image.alt ?? "Image"
             }
         }.joined(separator: " ")
         return "\(acceptedText)\(votesText). \(bodyText). Answered by \(answer.author.displayName)"
