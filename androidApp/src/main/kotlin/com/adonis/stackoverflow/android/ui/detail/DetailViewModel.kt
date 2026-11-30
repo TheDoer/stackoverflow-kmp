@@ -4,6 +4,7 @@ import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.adonis.stackoverflow.domain.model.Question
 import com.adonis.stackoverflow.domain.network.NetworkMonitor
+import com.adonis.stackoverflow.domain.repository.QuestionRepository
 import com.adonis.stackoverflow.domain.usecase.GetQuestionDetailUseCase
 import com.adonis.stackoverflow.presentation.detail.AnswerSortOrder
 import com.adonis.stackoverflow.presentation.detail.DetailStateHolder
@@ -12,13 +13,17 @@ import kotlinx.coroutines.flow.SharedFlow
 import kotlinx.coroutines.flow.StateFlow
 
 class DetailViewModel(
-    question: Question,
+    questionId: Int,
+    initialQuestion: Question?,
+    repository: QuestionRepository,
     getQuestionDetailUseCase: GetQuestionDetailUseCase,
     networkMonitor: NetworkMonitor
 ) : ViewModel() {
     
     private val stateHolder = DetailStateHolder(
-        question = question,
+        questionId = questionId,
+        initialQuestion = initialQuestion,
+        repository = repository,
         getQuestionDetailUseCase = getQuestionDetailUseCase,
         networkMonitor = networkMonitor,
         scope = viewModelScope
@@ -28,10 +33,9 @@ class DetailViewModel(
     val navigateBack: SharedFlow<Unit> = stateHolder.onNavigateBack
     
     init {
-        stateHolder.loadAnswers()
+        stateHolder.loadDetail()
     }
     
-    fun loadAnswers() = stateHolder.loadAnswers()
     fun retry() = stateHolder.retry()
     fun changeSortOrder(sortOrder: AnswerSortOrder) = stateHolder.changeSortOrder(sortOrder)
     fun clearError() = stateHolder.clearError()

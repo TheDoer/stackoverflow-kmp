@@ -56,13 +56,15 @@ fun StackOverflowNavHost() {
             )
         ) { backStackEntry ->
             val questionId = backStackEntry.arguments?.getInt("questionId") ?: return@composable
-            val question = QuestionCache.get(questionId) ?: return@composable
+            val cachedQuestion = QuestionCache.get(questionId)
             
             val detailViewModel: DetailViewModel = viewModel(
                 key = "detail_$questionId"
             ) {
                 DetailViewModel(
-                    question = question,
+                    questionId = questionId,
+                    initialQuestion = cachedQuestion,
+                    repository = appComponent.questionRepository,
                     getQuestionDetailUseCase = appComponent.getQuestionDetailUseCase,
                     networkMonitor = appComponent.networkMonitor
                 )

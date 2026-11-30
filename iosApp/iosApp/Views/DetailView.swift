@@ -2,19 +2,23 @@ import SwiftUI
 import Shared
 
 struct DetailView: View {
-    let question: Question
+    let questionId: Int32
+    let initialQuestion: Question?
     let appComponent: AppComponent
     let onNavigateBack: () -> Void
     
     @StateObject private var viewModel: DetailViewModel
     @State private var showNetworkDialog = false
     
-    init(question: Question, appComponent: AppComponent, onNavigateBack: @escaping () -> Void) {
-        self.question = question
+    init(questionId: Int32, initialQuestion: Question?, appComponent: AppComponent, onNavigateBack: @escaping () -> Void) {
+        self.questionId = questionId
+        self.initialQuestion = initialQuestion
         self.appComponent = appComponent
         self.onNavigateBack = onNavigateBack
         _viewModel = StateObject(wrappedValue: DetailViewModel(
-            question: question,
+            questionId: questionId,
+            initialQuestion: initialQuestion,
+            repository: appComponent.questionRepository,
             getQuestionDetailUseCase: appComponent.getQuestionDetailUseCase,
             networkMonitor: appComponent.networkMonitor
         ))
@@ -67,7 +71,7 @@ struct DetailView: View {
     
     @ViewBuilder
     private var detailContent: some View {
-        if viewModel.uiState.isLoading && viewModel.uiState.answers.isEmpty {
+        if viewModel.uiState.isLoading && viewModel.uiState.question == nil {
             VStack {
                 Spacer()
                 ProgressView()
@@ -87,10 +91,10 @@ struct DetailView: View {
                 }
                 Spacer()
             }
-        } else {
+        } else if let question = viewModel.uiState.question {
             ScrollView {
                 VStack(alignment: .leading, spacing: 16) {
-                    questionHeader
+                    questionHeader(question)
                     Divider()
                     answersSection
                 }
@@ -99,7 +103,7 @@ struct DetailView: View {
         }
     }
     
-    private var questionHeader: some View {
+    private func questionHeader(_ question: Question) -> some View {
         VStack(alignment: .leading, spacing: 12) {
             Text(question.title)
                 .font(.title2)
@@ -113,7 +117,7 @@ struct DetailView: View {
             Text(question.bodyHtml.htmlStripped)
                 .font(.body)
             
-            tagsView
+            tagsView(question.tags)
             
             Text("Asked \(question.askedDate)")
                 .font(.caption)
@@ -144,9 +148,9 @@ struct DetailView: View {
         .padding(.top, 16)
     }
     
-    private var tagsView: some View {
+    private func tagsView(_ tags: [String]) -> some View {
         FlowLayout(spacing: 8) {
-            ForEach(question.tags, id: \.self) { tag in
+            ForEach(tags, id: \.self) { tag in
                 Text(tag)
                     .font(.caption)
                     .foregroundColor(Color.stackOverflowOrange)

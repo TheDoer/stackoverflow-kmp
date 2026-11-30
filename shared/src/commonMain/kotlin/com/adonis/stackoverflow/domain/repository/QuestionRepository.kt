@@ -8,5 +8,7 @@ interface QuestionRepository {
     
     suspend fun searchQuestions(query: String): DataResult<List<Question>>
     
+    suspend fun getQuestion(questionId: Int): DataResult<Question>
+    
     suspend fun getQuestionAnswers(questionId: Int): DataResult<List<Answer>>
 }

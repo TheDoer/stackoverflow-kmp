@@ -18,6 +18,13 @@ class QuestionRepositoryImpl(
         }
     }
     
+    override suspend fun getQuestion(questionId: Int): DataResult<Question> {
+        return api.getQuestion(questionId).map { response ->
+            response.items.firstOrNull()?.toDomain()
+                ?: throw NoSuchElementException("Question not found")
+        }
+    }
+    
     override suspend fun getQuestionAnswers(questionId: Int): DataResult<List<Answer>> {
         return api.getQuestionAnswers(questionId).map { response ->
             response.items
