@@ -309,6 +309,7 @@ private fun TagChip(tag: String) {
             .background(color = StackOverflowOrange.copy(alpha = 0.15f), shape = RoundedCornerShape(Dimens.cornerRadiusSmall))
             .border(1.dp, StackOverflowOrange.copy(alpha = 0.3f), RoundedCornerShape(Dimens.cornerRadiusSmall))
             .padding(horizontal = Dimens.spacingSmall, vertical = Dimens.spacingXSmall)
+            .semantics { contentDescription = "Tag: $tag" }
     ) {
         Text(
             text = tag,
@@ -361,6 +362,7 @@ private fun <T> SegmentedControl(
                 color = MaterialTheme.colorScheme.outline,
                 shape = RoundedCornerShape(Dimens.cornerRadiusSmall)
             )
+            .semantics { contentDescription = "Sort answers" }
     ) {
         options.forEachIndexed { index, option ->
             val isSelected = option == selectedOption
@@ -374,6 +376,8 @@ private fun <T> SegmentedControl(
             } else {
                 MaterialTheme.colorScheme.onSurface
             }
+            val label = labelProvider(option)
+            val selectedText = if (isSelected) ", selected" else ""
             
             Box(
                 modifier = Modifier
@@ -386,11 +390,12 @@ private fun <T> SegmentedControl(
                         }
                     )
                     .clickable { onOptionSelected(option) }
-                    .padding(horizontal = Dimens.spacingMedium, vertical = Dimens.spacingSmall),
+                    .padding(horizontal = Dimens.spacingMedium, vertical = Dimens.spacingSmall)
+                    .semantics { contentDescription = "Sort by $label$selectedText" },
                 contentAlignment = Alignment.Center
             ) {
                 Text(
-                    text = labelProvider(option),
+                    text = label,
                     style = MaterialTheme.typography.labelMedium,
                     color = textColor
                 )

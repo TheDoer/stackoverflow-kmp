@@ -38,11 +38,14 @@ struct DetailView: View {
                         }
                         .foregroundColor(Color.linkBlue)
                     }
+                    .accessibilityLabel("Back")
+                    .accessibilityHint("Returns to search results")
                 }
                 ToolbarItem(placement: .principal) {
                     Text("More Info")
                         .font(.headline)
                         .fontWeight(.semibold)
+                        .accessibilityAddTraits(.isHeader)
                 }
             }
             .onChange(of: viewModel.uiState.error?.isNetworkError) { newValue in
@@ -76,6 +79,7 @@ struct DetailView: View {
                 Spacer()
                 ProgressView()
                     .tint(Color.stackOverflowOrange)
+                    .accessibilityLabel("Loading question details")
                 Spacer()
             }
         } else if let error = viewModel.uiState.error, !error.isNetworkError {
@@ -84,10 +88,12 @@ struct DetailView: View {
                 VStack(spacing: 16) {
                     Text(error.displayMessage)
                         .foregroundColor(.red)
+                        .accessibilityLabel("Error: \(error.displayMessage)")
                     Button("Retry") {
                         viewModel.retry()
                     }
                     .buttonStyle(.bordered)
+                    .accessibilityHint("Double tap to retry loading")
                 }
                 Spacer()
             }
@@ -109,6 +115,7 @@ struct DetailView: View {
                 .font(.title2)
                 .fontWeight(.bold)
                 .foregroundColor(.primary)
+                .accessibilityAddTraits(.isHeader)
             
             Text("Viewed \(question.viewCount) times")
                 .font(.caption)
@@ -131,6 +138,7 @@ struct DetailView: View {
                 }
                 .frame(width: 32, height: 32)
                 .clipShape(Circle())
+                .accessibilityHidden(true)
                 
                 VStack(alignment: .leading, spacing: 2) {
                     Text(question.author.displayName)
@@ -143,9 +151,18 @@ struct DetailView: View {
                             .foregroundColor(.secondary)
                     }
                 }
+                .accessibilityElement(children: .combine)
+                .accessibilityLabel(authorAccessibilityLabel(question.author))
             }
         }
         .padding(.top, 16)
+    }
+    
+    private func authorAccessibilityLabel(_ author: Author) -> String {
+        if let rep = author.reputation {
+            return "Asked by \(author.displayName), \(Int(truncating: rep).formattedReputation) reputation"
+        }
+        return "Asked by \(author.displayName)"
     }
     
     private func tagsView(_ tags: [String]) -> some View {
@@ -162,8 +179,11 @@ struct DetailView: View {
                             .stroke(Color.stackOverflowOrange.opacity(0.3), lineWidth: 1)
                     )
                     .cornerRadius(4)
+                    .accessibilityLabel("Tag: \(tag)")
             }
         }
+        .accessibilityElement(children: .contain)
+        .accessibilityLabel("Tags")
     }
     
     private var answersSection: some View {
@@ -172,6 +192,7 @@ struct DetailView: View {
                 Text("\(viewModel.uiState.answers.count) Answers")
                     .font(.headline)
                     .fontWeight(.bold)
+                    .accessibilityAddTraits(.isHeader)
                 
                 Spacer()
                 
@@ -206,6 +227,9 @@ struct SegmentedSortControl: View {
                         .padding(.vertical, 6)
                         .background(isSelected ? Color.primary : Color.clear)
                 }
+                .accessibilityLabel("Sort by \(displayName(for: order))")
+                .accessibilityAddTraits(isSelected ? [.isSelected] : [])
+                .accessibilityHint(isSelected ? "Currently selected" : "Double tap to sort by \(displayName(for: order).lowercased())")
             }
         }
         .background(Color(.systemBackground))
@@ -214,6 +238,8 @@ struct SegmentedSortControl: View {
                 .stroke(Color.secondary.opacity(0.3), lineWidth: 1)
         )
         .cornerRadius(4)
+        .accessibilityElement(children: .contain)
+        .accessibilityLabel("Sort answers")
     }
     
     private func displayName(for order: AnswerSortOrder) -> String {
@@ -228,6 +254,12 @@ struct SegmentedSortControl: View {
 
 struct AnswerRow: View {
     let answer: Answer
+    
+    private var accessibilityDescription: String {
+        let acceptedText = answer.isAccepted ? "Accepted answer. " : ""
+        let votesText = answer.voteCount == 1 ? "1 vote" : "\(answer.voteCount) votes"
+        return "\(acceptedText)\(votesText). \(answer.bodyHtml.htmlStripped). Answered by \(answer.author.displayName)"
+    }
     
     var body: some View {
         HStack(alignment: .top, spacing: 12) {
@@ -246,6 +278,7 @@ struct AnswerRow: View {
                 }
             }
             .frame(width: 50)
+            .accessibilityHidden(true)
             
             VStack(alignment: .leading, spacing: 12) {
                 Text(answer.bodyHtml.htmlStripped)
@@ -277,8 +310,11 @@ struct AnswerRow: View {
                     }
                 }
             }
+            .accessibilityHidden(true)
         }
         .padding(.vertical, 8)
+        .accessibilityElement(children: .ignore)
+        .accessibilityLabel(accessibilityDescription)
     }
 }
 
