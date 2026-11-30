@@ -64,7 +64,6 @@ fun StackOverflowNavHost() {
                 DetailViewModel(
                     questionId = questionId,
                     initialQuestion = cachedQuestion,
-                    repository = appComponent.questionRepository,
                     getQuestionDetailUseCase = appComponent.getQuestionDetailUseCase,
                     networkMonitor = appComponent.networkMonitor
                 )

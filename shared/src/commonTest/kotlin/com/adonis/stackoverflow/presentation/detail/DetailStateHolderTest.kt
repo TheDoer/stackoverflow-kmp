@@ -47,7 +47,6 @@ class DetailStateHolderTest {
     ) = DetailStateHolder(
         questionId = questionId,
         initialQuestion = initialQuestion,
-        repository = repository,
         getQuestionDetailUseCase = useCase,
         networkMonitor = networkMonitor,
         scope = kotlinx.coroutines.CoroutineScope(testDispatcher)

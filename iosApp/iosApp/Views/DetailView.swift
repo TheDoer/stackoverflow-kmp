@@ -18,7 +18,6 @@ struct DetailView: View {
         _viewModel = StateObject(wrappedValue: DetailViewModel(
             questionId: questionId,
             initialQuestion: initialQuestion,
-            repository: appComponent.questionRepository,
             getQuestionDetailUseCase: appComponent.getQuestionDetailUseCase,
             networkMonitor: appComponent.networkMonitor
         ))
