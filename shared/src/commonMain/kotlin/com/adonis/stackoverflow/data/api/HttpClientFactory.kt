@@ -2,6 +2,7 @@ package com.adonis.stackoverflow.data.api
 
 import io.ktor.client.HttpClient
 import io.ktor.client.plugins.HttpTimeout
+import io.ktor.client.plugins.compression.ContentEncoding
 import io.ktor.client.plugins.contentnegotiation.ContentNegotiation
 import io.ktor.client.plugins.defaultRequest
 import io.ktor.client.plugins.logging.LogLevel
@@ -26,6 +27,11 @@ fun createHttpClient(): HttpClient {
                 prettyPrint = false
                 encodeDefaults = true
             })
+        }
+        
+        install(ContentEncoding) {
+            gzip()
+            deflate()
         }
         
         install(HttpTimeout) {
