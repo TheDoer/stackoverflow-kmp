@@ -19,6 +19,8 @@
 		A1B2C3D4000100010001000D /* Colors.swift in Sources */ = {isa = PBXBuildFile; fileRef = A1B2C3D4000100010001000E /* Colors.swift */; };
 		B1B2C3D40001000100010001 /* ContentBlockView.swift in Sources */ = {isa = PBXBuildFile; fileRef = B1B2C3D40001000100010002 /* ContentBlockView.swift */; };
 		B1B2C3D40001000100010003 /* String+Formatting.swift in Sources */ = {isa = PBXBuildFile; fileRef = B1B2C3D40001000100010004 /* String+Formatting.swift */; };
+		CC554EAF30BDF46E007A4DEA /* Dimensions.swift in Sources */ = {isa = PBXBuildFile; fileRef = CC554EAD30BDF46E007A4DEA /* Dimensions.swift */; };
+		CC554EB030BDF46E007A4DEA /* Strings.swift in Sources */ = {isa = PBXBuildFile; fileRef = CC554EAE30BDF46E007A4DEA /* Strings.swift */; };
 /* End PBXBuildFile section */
 
 /* Begin PBXFileReference section */
@@ -36,6 +38,8 @@
 		A1B2C3D4000100010001000E /* Colors.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Colors.swift; sourceTree = "<group>"; };
 		B1B2C3D40001000100010002 /* ContentBlockView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ContentBlockView.swift; sourceTree = "<group>"; };
 		B1B2C3D40001000100010004 /* String+Formatting.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "String+Formatting.swift"; sourceTree = "<group>"; };
+		CC554EAD30BDF46E007A4DEA /* Dimensions.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Dimensions.swift; sourceTree = "<group>"; };
+		CC554EAE30BDF46E007A4DEA /* Strings.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Strings.swift; sourceTree = "<group>"; };
 /* End PBXFileReference section */
 
 /* Begin PBXFrameworksBuildPhase section */
@@ -90,6 +94,8 @@
 		7555FF8C242A565B00829871 /* Resources */ = {
 			isa = PBXGroup;
 			children = (
+				CC554EAD30BDF46E007A4DEA /* Dimensions.swift */,
+				CC554EAE30BDF46E007A4DEA /* Strings.swift */,
 				2152FB072600AC9000CF470E /* Assets.xcassets */,
 				A1B2C3D4000100010001000E /* Colors.swift */,
 			);
@@ -107,14 +113,6 @@
 			path = Views;
 			sourceTree = "<group>";
 		};
-		B1B2C3D40001000100010005 /* Extensions */ = {
-			isa = PBXGroup;
-			children = (
-				B1B2C3D40001000100010004 /* String+Formatting.swift */,
-			);
-			path = Extensions;
-			sourceTree = "<group>";
-		};
 		A1B2C3D40001000100010011 /* ViewModels */ = {
 			isa = PBXGroup;
 			children = (
@@ -123,6 +121,14 @@
 				A1B2C3D4000100010001000C /* ViewModelScope.swift */,
 			);
 			path = ViewModels;
+			sourceTree = "<group>";
+		};
+		B1B2C3D40001000100010005 /* Extensions */ = {
+			isa = PBXGroup;
+			children = (
+				B1B2C3D40001000100010004 /* String+Formatting.swift */,
+			);
+			path = Extensions;
 			sourceTree = "<group>";
 		};
 /* End PBXGroup section */
@@ -219,6 +225,8 @@
 			files = (
 				2152FB062600AC8F00CF470E /* ContentView.swift in Sources */,
 				2152FB042600AC8F00CF470E /* StackOverflowApp.swift in Sources */,
+				CC554EAF30BDF46E007A4DEA /* Dimensions.swift in Sources */,
+				CC554EB030BDF46E007A4DEA /* Strings.swift in Sources */,
 				A1B2C3D40001000100010001 /* SearchView.swift in Sources */,
 				A1B2C3D40001000100010003 /* DetailView.swift in Sources */,
 				A1B2C3D40001000100010005 /* NoNetworkDialog.swift in Sources */,

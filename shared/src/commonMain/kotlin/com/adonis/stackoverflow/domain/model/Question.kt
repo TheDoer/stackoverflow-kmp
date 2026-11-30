@@ -23,7 +23,8 @@ data class Answer(
     val voteCount: Int,
     val isAccepted: Boolean,
     val author: Owner,
-    val createdTimestamp: Long
+    val createdTimestamp: Long,
+    val lastActivityTimestamp: Long
 )
 
 data class Owner(

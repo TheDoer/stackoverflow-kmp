@@ -27,7 +27,7 @@ data class DetailUiState(
             val accepted = answers.filter { it.isAccepted }
             val others = answers.filter { !it.isAccepted }
             val sortedOthers = when (sortOrder) {
-                AnswerSortOrder.ACTIVE -> others.sortedByDescending { it.createdTimestamp }
+                AnswerSortOrder.ACTIVE -> others.sortedByDescending { it.lastActivityTimestamp }
                 AnswerSortOrder.OLDEST -> others.sortedBy { it.createdTimestamp }
                 AnswerSortOrder.VOTES -> others.sortedByDescending { it.voteCount }
             }

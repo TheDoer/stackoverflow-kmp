@@ -18,8 +18,8 @@ enum Strings {
         static let sortVotes = "Votes"
         static let accepted = "Accepted"
 
-        static func viewedTimes(_ count: Int32) -> String {
-            "Viewed \(count) times"
+        static func metadata(asked: String, active: String, views: Int32) -> String {
+            "Asked \(asked)   Active \(active)   Viewed \(views) times"
         }
 
         static func answersHeader(_ count: Int) -> String {

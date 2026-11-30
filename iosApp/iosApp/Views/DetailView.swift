@@ -116,17 +116,17 @@ struct DetailView: View {
                 .foregroundColor(.primary)
                 .accessibilityAddTraits(.isHeader)
 
-            Text(Strings.Detail.viewedTimes(question.viewCount))
+            Text(Strings.Detail.metadata(
+                asked: question.askedTimestamp.relativeTime,
+                active: question.lastActiveTimestamp.relativeTime,
+                views: question.viewCount
+            ))
                 .font(.caption)
                 .foregroundColor(.secondary)
 
             ContentBlockView(blocks: question.body)
 
             tagsView(question.tags)
-
-            Text(Strings.Detail.askedDate(question.askedTimestamp.formattedDate))
-                .font(.caption)
-                .foregroundColor(.secondary)
 
             HStack(spacing: Dimens.spacingSmall) {
                 AsyncImage(url: URL(string: question.author.profileImageUrl ?? "")) { image in
@@ -151,6 +151,12 @@ struct DetailView: View {
                 }
                 .accessibilityElement(children: .combine)
                 .accessibilityLabel(authorAccessibilityLabel(question.author))
+
+                Spacer()
+
+                Text(question.askedTimestamp.formattedDate)
+                    .font(.caption)
+                    .foregroundColor(.secondary)
             }
         }
         .padding(.top, Dimens.spacingLarge)

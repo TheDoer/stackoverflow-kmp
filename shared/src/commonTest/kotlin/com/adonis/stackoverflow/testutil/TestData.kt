@@ -56,6 +56,7 @@ object TestData {
         voteCount: Int = 5,
         isAccepted: Boolean = false,
         createdTimestamp: Long = 1700000000L,
+        lastActivityTimestamp: Long = 1700000000L,
         author: Owner = createOwner()
     ) = Answer(
         id = id,
@@ -64,6 +65,7 @@ object TestData {
         voteCount = voteCount,
         isAccepted = isAccepted,
         createdTimestamp = createdTimestamp,
+        lastActivityTimestamp = lastActivityTimestamp,
         author = author
     )
     

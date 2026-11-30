@@ -34,7 +34,8 @@ fun AnswerDto.toDomain(): Answer {
         voteCount = score,
         isAccepted = isAccepted,
         author = owner?.toDomain() ?: Owner(null, "Unknown", null, null),
-        createdTimestamp = creationDate
+        createdTimestamp = creationDate,
+        lastActivityTimestamp = lastActivityDate
     )
 }
 

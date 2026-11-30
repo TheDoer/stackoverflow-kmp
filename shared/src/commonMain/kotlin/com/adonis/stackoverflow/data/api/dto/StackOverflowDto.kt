@@ -51,7 +51,8 @@ data class AnswerDto(
     val score: Int = 0,
     @SerialName("is_accepted") val isAccepted: Boolean = false,
     val owner: OwnerDto? = null,
-    @SerialName("creation_date") val creationDate: Long = 0
+    @SerialName("creation_date") val creationDate: Long = 0,
+    @SerialName("last_activity_date") val lastActivityDate: Long = 0
 )
 
 @Serializable

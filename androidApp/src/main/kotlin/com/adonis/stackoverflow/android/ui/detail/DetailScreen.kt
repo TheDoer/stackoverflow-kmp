@@ -66,6 +66,7 @@ import com.adonis.stackoverflow.domain.model.Question
 import com.adonis.stackoverflow.presentation.common.displayMessage
 import com.adonis.stackoverflow.presentation.common.isNetworkError
 import com.adonis.stackoverflow.presentation.common.toFormattedDate
+import com.adonis.stackoverflow.presentation.common.toRelativeTime
 import com.adonis.stackoverflow.presentation.detail.AnswerSortOrder
 import com.adonis.stackoverflow.presentation.detail.DetailUiState
 
@@ -240,7 +241,12 @@ private fun QuestionHeader(question: Question, tags: List<String>) {
         Spacer(modifier = Modifier.height(Dimens.spacingMedium))
         
         Text(
-            text = stringResource(R.string.question_metadata, question.viewCount),
+            text = stringResource(
+                R.string.question_metadata,
+                question.askedTimestamp.toRelativeTime(),
+                question.lastActiveTimestamp.toRelativeTime(),
+                question.viewCount
+            ),
             style = MaterialTheme.typography.labelSmall,
             color = MaterialTheme.colorScheme.onSurfaceVariant
         )
@@ -259,16 +265,6 @@ private fun QuestionHeader(question: Question, tags: List<String>) {
         }
         
         Spacer(modifier = Modifier.height(Dimens.spacingLarge))
-        
-        Row(verticalAlignment = Alignment.CenterVertically) {
-            Text(
-                text = stringResource(R.string.asked_full, question.askedTimestamp.toFormattedDate()),
-                style = MaterialTheme.typography.labelSmall,
-                color = MaterialTheme.colorScheme.onSurfaceVariant
-            )
-        }
-        
-        Spacer(modifier = Modifier.height(Dimens.spacingSmall))
         
         Row(verticalAlignment = Alignment.CenterVertically) {
             AsyncImage(
@@ -294,6 +290,12 @@ private fun QuestionHeader(question: Question, tags: List<String>) {
                     )
                 }
             }
+            Spacer(modifier = Modifier.width(Dimens.spacingLarge))
+            Text(
+                text = question.askedTimestamp.toFormattedDate(),
+                style = MaterialTheme.typography.labelSmall,
+                color = MaterialTheme.colorScheme.onSurfaceVariant
+            )
         }
         
         Spacer(modifier = Modifier.height(Dimens.spacingLarge))
