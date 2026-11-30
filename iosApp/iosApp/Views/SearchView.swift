@@ -28,6 +28,7 @@ struct SearchView: View {
                     Image(systemName: "line.3.horizontal")
                 }
                 .tint(.primary)
+                .accessibilityLabel("Menu")
             }
             ToolbarItem(placement: .principal) {
                 HStack(spacing: 4) {
@@ -35,12 +36,16 @@ struct SearchView: View {
                         .resizable()
                         .scaledToFit()
                         .frame(width: 24, height: 24)
+                        .accessibilityHidden(true)
                     Text("stack")
                         .font(.headline)
                     Text("overflow")
                         .font(.headline)
                         .fontWeight(.bold)
                 }
+                .accessibilityElement(children: .combine)
+                .accessibilityLabel("Stack Overflow")
+                .accessibilityAddTraits(.isHeader)
             }
         }
         .navigationBarTitleDisplayMode(.inline)
@@ -103,6 +108,7 @@ struct SearchView: View {
             Spacer()
             ProgressView()
                 .tint(Color.stackOverflowOrange)
+                .accessibilityLabel("Loading search results")
             Spacer()
         } else if let error = error, !error.isNetworkError {
             Spacer()
@@ -133,6 +139,7 @@ struct SearchView: View {
         VStack(spacing: 8) {
             Text("No Results")
                 .font(.headline)
+                .accessibilityAddTraits(.isHeader)
             Text("No questions found for your search. Try different keywords.")
                 .font(.subheadline)
                 .foregroundColor(.secondary)
@@ -159,6 +166,7 @@ struct SearchView: View {
                     if viewModel.uiState.isLoadingMore {
                         ProgressView()
                             .tint(Color.stackOverflowOrange)
+                            .accessibilityLabel("Loading more results")
                     }
                     Spacer()
                 }
@@ -176,6 +184,11 @@ struct SearchView: View {
 struct QuestionRow: View {
     let question: Question
     
+    private var accessibilityDescription: String {
+        let acceptedText = question.hasAcceptedAnswer ? "Has accepted answer. " : ""
+        return "\(acceptedText)\(question.title). \(question.answerCount) answers, \(question.voteCount) votes, \(question.viewCount) views. Asked by \(question.author.displayName)"
+    }
+    
     var body: some View {
         HStack(alignment: .top, spacing: 8) {
             if question.hasAcceptedAnswer {
@@ -183,6 +196,7 @@ struct QuestionRow: View {
                     .foregroundColor(Color.acceptedGreen)
                     .frame(width: 24)
                     .padding(.top, 2)
+                    .accessibilityHidden(true)
             } else {
                 Spacer()
                     .frame(width: 24)
@@ -216,10 +230,15 @@ struct QuestionRow: View {
                     .font(.caption2)
             }
             .foregroundColor(.secondary)
+            .accessibilityHidden(true)
             
             Image(systemName: "chevron.right")
                 .foregroundColor(.secondary)
                 .font(.caption)
+                .accessibilityHidden(true)
         }
+        .accessibilityElement(children: .combine)
+        .accessibilityLabel(accessibilityDescription)
+        .accessibilityAddTraits(.isButton)
     }
 }
