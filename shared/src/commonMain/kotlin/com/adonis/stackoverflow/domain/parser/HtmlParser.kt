@@ -4,7 +4,14 @@ import com.adonis.stackoverflow.domain.model.ContentBlock
 
 object HtmlParser {
 
-    private val ALLOWED_BLOCK_TAGS = setOf("p", "div", "br", "pre", "code", "blockquote", "li")
+    private val IMG_REGEX = Regex(
+        """<img\s+[^>]*src\s*=\s*["']([^"']+)["'][^>]*>""",
+        setOf(RegexOption.IGNORE_CASE)
+    )
+    private val IMG_ALT_REGEX = Regex(
+        """alt\s*=\s*["']([^"']*)["']""",
+        RegexOption.IGNORE_CASE
+    )
 
     fun parse(html: String?): List<ContentBlock> {
         if (html.isNullOrBlank()) return emptyList()
@@ -14,38 +21,46 @@ object HtmlParser {
 
         while (remaining.isNotBlank()) {
             val preStart = remaining.indexOf("<pre", ignoreCase = true)
-            val codeStart = remaining.indexOf("<code", ignoreCase = true)
+            val imgMatch = IMG_REGEX.find(remaining)
+            val imgStart = imgMatch?.range?.first ?: -1
 
-            val codeBlockStart = when {
-                preStart >= 0 && (codeStart < 0 || preStart <= codeStart) -> preStart
-                codeStart >= 0 && preStart < 0 -> codeStart
-                codeStart >= 0 && !isInsidePre(remaining, codeStart) -> codeStart
-                else -> -1
+            val nextBlockStart = listOf(preStart, imgStart)
+                .filter { it >= 0 }
+                .minOrNull() ?: -1
+
+            if (nextBlockStart > 0) {
+                val beforeBlock = remaining.substring(0, nextBlockStart)
+                addParagraphIfNotEmpty(blocks, beforeBlock)
             }
 
-            if (codeBlockStart > 0) {
-                val beforeCode = remaining.substring(0, codeBlockStart)
-                addParagraphIfNotEmpty(blocks, beforeCode)
-            }
-
-            if (codeBlockStart >= 0) {
-                val isPre = remaining.substring(codeBlockStart).startsWith("<pre", ignoreCase = true)
-                val tagName = if (isPre) "pre" else "code"
-                val (content, rest) = extractTagContent(remaining.substring(codeBlockStart), tagName)
-
-                val codeText = if (isPre) {
-                    extractCodeFromPre(content)
-                } else {
-                    decodeEntities(stripTags(content))
+            when {
+                nextBlockStart < 0 -> {
+                    addParagraphIfNotEmpty(blocks, remaining)
+                    break
                 }
-
-                if (codeText.isNotBlank()) {
-                    blocks.add(ContentBlock.Code(codeText))
+                imgStart == nextBlockStart && imgMatch != null -> {
+                    val src = imgMatch.groupValues[1]
+                    val altMatch = IMG_ALT_REGEX.find(imgMatch.value)
+                    val alt = altMatch?.groupValues?.get(1)
+                    
+                    if (src.isNotBlank()) {
+                        blocks.add(ContentBlock.Image(src, alt?.takeIf { it.isNotBlank() }))
+                    }
+                    remaining = remaining.substring(imgMatch.range.last + 1)
                 }
-                remaining = rest
-            } else {
-                addParagraphIfNotEmpty(blocks, remaining)
-                break
+                preStart == nextBlockStart -> {
+                    val (content, rest) = extractTagContent(remaining.substring(preStart), "pre")
+                    val codeText = extractCodeFromPre(content)
+
+                    if (codeText.isNotBlank()) {
+                        blocks.add(ContentBlock.Code(codeText))
+                    }
+                    remaining = rest
+                }
+                else -> {
+                    addParagraphIfNotEmpty(blocks, remaining)
+                    break
+                }
             }
         }
 
@@ -53,15 +68,9 @@ object HtmlParser {
             when (block) {
                 is ContentBlock.Paragraph -> block.text.isNotBlank()
                 is ContentBlock.Code -> block.code.isNotBlank()
+                is ContentBlock.Image -> block.src.isNotBlank()
             }
         }
-    }
-
-    private fun isInsidePre(html: String, position: Int): Boolean {
-        val beforePosition = html.substring(0, position)
-        val preOpens = Regex("<pre", RegexOption.IGNORE_CASE).findAll(beforePosition).count()
-        val preCloses = Regex("</pre>", RegexOption.IGNORE_CASE).findAll(beforePosition).count()
-        return preOpens > preCloses
     }
 
     private fun addParagraphIfNotEmpty(blocks: MutableList<ContentBlock>, html: String) {
@@ -78,6 +87,10 @@ object HtmlParser {
         result = result.replace(Regex("<iframe[^>]*>.*?</iframe>", setOf(RegexOption.IGNORE_CASE, RegexOption.DOT_MATCHES_ALL)), "")
         result = result.replace(Regex("<object[^>]*>.*?</object>", setOf(RegexOption.IGNORE_CASE, RegexOption.DOT_MATCHES_ALL)), "")
         result = result.replace(Regex("<embed[^>]*>", RegexOption.IGNORE_CASE), "")
+        result = result.replace(Regex("<img[^>]*>", RegexOption.IGNORE_CASE), "")
+        result = result.replace(Regex("<code[^>]*>(.*?)</code>", setOf(RegexOption.IGNORE_CASE, RegexOption.DOT_MATCHES_ALL))) { match ->
+            "`${decodeEntities(stripTags(match.groupValues[1]))}`"
+        }
         result = result.replace(Regex("</?(?:p|div|br|li|ul|ol|blockquote|h[1-6])[^>]*>", RegexOption.IGNORE_CASE), "\n")
         result = result.replace(Regex("<[^>]*>"), "")
         result = decodeEntities(result)
@@ -137,6 +150,7 @@ object HtmlParser {
             when (block) {
                 is ContentBlock.Paragraph -> block.text
                 is ContentBlock.Code -> block.code
+                is ContentBlock.Image -> "[Image: ${block.alt ?: block.src}]"
             }
         }
     }
