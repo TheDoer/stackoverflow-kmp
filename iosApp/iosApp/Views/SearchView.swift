@@ -181,7 +181,7 @@ struct QuestionRow: View {
                     .foregroundColor(.secondary)
                     .lineLimit(2)
                 
-                (Text("asked \(question.askedDate) by ") +
+                (Text("asked \(question.askedTimestamp.formattedDate) by ") +
                  Text(question.author.displayName).foregroundColor(Color.linkBlue))
                     .font(.caption2)
                     .foregroundColor(.secondary)

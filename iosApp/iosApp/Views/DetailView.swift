@@ -119,7 +119,7 @@ struct DetailView: View {
             
             tagsView(question.tags)
             
-            Text("Asked \(question.askedDate)")
+            Text("Asked \(question.askedTimestamp.formattedDate)")
                 .font(.caption)
                 .foregroundColor(.secondary)
             
@@ -251,7 +251,7 @@ struct AnswerRow: View {
                 Text(answer.bodyHtml.htmlStripped)
                     .font(.body)
                 
-                Text("Answered \(answer.createdDate)")
+                Text("Answered \(answer.createdTimestamp.formattedDate)")
                     .font(.caption)
                     .foregroundColor(.secondary)
                 

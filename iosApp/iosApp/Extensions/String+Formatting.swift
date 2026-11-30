@@ -11,6 +11,22 @@ extension Int {
     }
 }
 
+extension Int64 {
+    var formattedDate: String {
+        guard self > 0 else { return "" }
+        let date = Date(timeIntervalSince1970: TimeInterval(self))
+        let formatter = DateFormatter()
+        formatter.dateFormat = "MMM d ''yy"
+        return formatter.string(from: date)
+    }
+}
+
+extension Int32 {
+    var formattedDate: String {
+        Int64(self).formattedDate
+    }
+}
+
 extension String {
     var htmlStripped: String {
         guard let data = self.data(using: .utf8),

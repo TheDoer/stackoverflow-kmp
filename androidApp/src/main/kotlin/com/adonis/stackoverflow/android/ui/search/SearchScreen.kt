@@ -69,6 +69,7 @@ import com.adonis.stackoverflow.android.ui.theme.StackOverflowOrange
 import com.adonis.stackoverflow.domain.model.Question
 import com.adonis.stackoverflow.presentation.common.displayMessage
 import com.adonis.stackoverflow.presentation.common.isNetworkError
+import com.adonis.stackoverflow.presentation.common.toFormattedDate
 import com.adonis.stackoverflow.presentation.search.SearchUiState
 
 @OptIn(ExperimentalMaterial3Api::class)
@@ -379,7 +380,7 @@ private fun QuestionListItem(
             
             Text(
                 text = buildAnnotatedString {
-                    append("asked ${question.askedDate} by ")
+                    append("asked ${question.askedTimestamp.toFormattedDate()} by ")
                     withStyle(style = SpanStyle(color = LinkBlue)) {
                         append(question.author.displayName)
                     }

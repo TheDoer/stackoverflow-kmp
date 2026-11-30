@@ -65,6 +65,7 @@ import com.adonis.stackoverflow.domain.model.Answer
 import com.adonis.stackoverflow.domain.model.Question
 import com.adonis.stackoverflow.presentation.common.displayMessage
 import com.adonis.stackoverflow.presentation.common.isNetworkError
+import com.adonis.stackoverflow.presentation.common.toFormattedDate
 import com.adonis.stackoverflow.presentation.detail.AnswerSortOrder
 import com.adonis.stackoverflow.presentation.detail.DetailUiState
 
@@ -261,7 +262,7 @@ private fun QuestionHeader(question: Question, tags: List<String>) {
         
         Row(verticalAlignment = Alignment.CenterVertically) {
             Text(
-                text = stringResource(R.string.asked_full, question.askedDate),
+                text = stringResource(R.string.asked_full, question.askedTimestamp.toFormattedDate()),
                 style = MaterialTheme.typography.labelSmall,
                 color = MaterialTheme.colorScheme.onSurfaceVariant
             )
@@ -442,7 +443,7 @@ private fun AnswerItem(answer: Answer) {
             Spacer(modifier = Modifier.height(Dimens.spacingMedium))
             
             Text(
-                text = stringResource(R.string.answered_full, answer.createdDate),
+                text = stringResource(R.string.answered_full, answer.createdTimestamp.toFormattedDate()),
                 style = MaterialTheme.typography.labelSmall,
                 color = MaterialTheme.colorScheme.onSurfaceVariant
             )
