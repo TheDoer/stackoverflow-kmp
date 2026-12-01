@@ -16,7 +16,7 @@ struct ContentView: View {
             .navigationDestination(for: Question.self) { question in
                 DetailView(
                     questionId: question.id,
-                    initialQuestion: question,
+                    initialQuestion: nil,
                     appComponent: appComponent,
                     onNavigateBack: { navigationPath.removeLast() }
                 )
