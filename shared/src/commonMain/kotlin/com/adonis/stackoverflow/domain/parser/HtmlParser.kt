@@ -39,7 +39,10 @@ object HtmlParser {
                     break
                 }
                 imgStart == nextBlockStart && imgMatch != null -> {
-                    val src = imgMatch.groupValues[1]
+                    var src = imgMatch.groupValues[1]
+                    if (src.startsWith("//")) {
+                        src = "https:$src"
+                    }
                     val altMatch = IMG_ALT_REGEX.find(imgMatch.value)
                     val alt = altMatch?.groupValues?.get(1)
                     
