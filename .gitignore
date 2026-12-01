@@ -62,3 +62,4 @@ coverage/
 .env
 .env.local
 notes/
+*.jks
