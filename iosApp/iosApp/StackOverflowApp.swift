@@ -12,6 +12,7 @@ struct StackOverflowApp: App {
     var body: some Scene {
         WindowGroup {
             ContentView(appComponent: appComponent)
+                .preferredColorScheme(.light)
         }
     }
 }
