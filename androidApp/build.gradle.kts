@@ -122,6 +122,7 @@ dependencies {
     
     // Debug
     debugImplementation(libs.compose.ui.tooling)
+    debugImplementation(libs.leakcanary.android)
     
     // Testing
     testImplementation(libs.junit)

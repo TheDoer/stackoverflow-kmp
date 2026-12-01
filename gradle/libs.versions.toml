@@ -31,6 +31,7 @@ compose-compiler = "1.5.15"
 # Testing
 junit = "4.13.2"
 turbine = "1.2.0"
+leakcanary = "2.14"
 
 # Android
 minSdk = "24"
@@ -81,6 +82,7 @@ coil-network-ktor = { module = "io.coil-kt.coil3:coil-network-ktor3", version = 
 # Testing
 kotlin-test = { module = "org.jetbrains.kotlin:kotlin-test", version.ref = "kotlin" }
 junit = { module = "junit:junit", version.ref = "junit" }
+leakcanary-android = { module = "com.squareup.leakcanary:leakcanary-android", version.ref = "leakcanary" }
 turbine = { module = "app.cash.turbine:turbine", version.ref = "turbine" }
 
 # kotlin-inject
