@@ -11,7 +11,7 @@ Kotlin Multiplatform app that searches Stack Overflow and shows questions with t
 
 ## Architecture
 
-The shared module is split into three layers: data, domain, and presentation. Domain has no Ktor or serialization imports. The state holders live in presentation and expose a single `StateFlow<UiState>` per screen. The platform apps collect that state and forward user actions back. They don't do logic.
+The shared module is split into three layers: data, domain, and presentation. Domain has no Ktor or serialization imports. The state holders live in presentation and expose a `StateFlow` per screen (SearchUiState, DetailUiState). The platform apps collect that state and forward user actions back. They don't do logic.
 
 ## Decisions
 
@@ -81,7 +81,7 @@ These are scope cuts for a time-boxed assessment:
 
 ## Tech
 
-- **shared**: Kotlin 2.0, Coroutines, Ktor, kotlinx.serialization, kotlin-inject
+- **shared**: Kotlin 2.1, Coroutines, Ktor, kotlinx.serialization, kotlin-inject
 - **android**: Compose, Material 3, Coil, Navigation Compose
 - **ios**: SwiftUI, SKIE for StateFlow collection
 - **build**: Gradle 8.9, KSP
