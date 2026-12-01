@@ -11,6 +11,8 @@ Kotlin Multiplatform app that searches Stack Overflow and shows questions with t
 
 ## Architecture
 
+![Architecture](docs/architecture.png)
+
 The shared module is split into three layers: data, domain, and presentation. Domain has no Ktor or serialization imports. The state holders live in presentation and expose a `StateFlow` per screen (SearchUiState, DetailUiState). The platform apps collect that state and forward user actions back. They don't do logic.
 
 ## Decisions
@@ -35,7 +37,17 @@ Open in Android Studio and run `androidApp`. Or from terminal:
 ./gradlew :androidApp:assembleDebug
 ```
 
-APK lands at `androidApp/build/outputs/apk/debug/`. Debug builds include LeakCanary.
+APK lands at `androidApp/build/outputs/apk/debug/StackOverflow-v{version}-debug.apk`. Debug builds include LeakCanary.
+
+For a signed release build:
+
+```bash
+./gradlew :androidApp:assembleRelease
+```
+
+Release APK lands at `androidApp/build/outputs/apk/release/StackOverflow-v{version}-release.apk`.
+
+Versioning is automatic: versionName comes from the latest git tag (e.g. `v1.0.0`), versionCode is the commit count.
 
 ### iOS
 
@@ -56,7 +68,8 @@ Covers use cases, state holders, and the HTML parser. Tests use fakes for the re
 GitHub Actions runs on push and PR to main and develop:
 
 1. runs `./gradlew :shared:allTests` and uploads test reports
-2. runs `./gradlew :androidApp:assembleDebug` and uploads the APK
+2. builds debug APK and uploads it
+3. builds signed release APK if secrets are configured
 
 iOS builds are not in CI. I run those from Xcode.
 
