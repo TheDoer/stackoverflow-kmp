@@ -17,7 +17,6 @@ class SearchViewModel: ObservableObject {
             searchQuestionsUseCase: searchQuestionsUseCase,
             scope: scope
         )
-        // Get initial state from StateHolder
         self.uiState = stateHolder.uiState.value
         observeState()
         observeNavigation()

@@ -26,13 +26,3 @@ inline fun <T, R> DataResult<T>.map(transform: (T) -> R): DataResult<R> = when (
     is DataResult.Success -> DataResult.Success(transform(data))
     is DataResult.Error -> this
 }
-
-fun <T> DataResult<T>.getOrNull(): T? = when (this) {
-    is DataResult.Success -> data
-    is DataResult.Error -> null
-}
-
-inline fun <T> DataResult<T>.getOrElse(fallback: (DataResult.Error) -> T): T = when (this) {
-    is DataResult.Success -> data
-    is DataResult.Error -> fallback(this)
-}

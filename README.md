@@ -2,13 +2,6 @@
 
 Kotlin Multiplatform app that searches Stack Overflow and shows questions with their answers. Android uses Compose, iOS uses SwiftUI. The business logic lives in the shared module so both platforms render the same state.
 
-<!-- TODO: add screenshots
-| Android | iOS |
-|---------|-----|
-| ![Search](docs/screenshots/android-search.png) | ![Search](docs/screenshots/ios-search.png) |
-| ![Detail](docs/screenshots/android-detail.png) | ![Detail](docs/screenshots/ios-detail.png) |
--->
-
 ## Architecture
 
 ![Architecture](docs/architecture.png)
