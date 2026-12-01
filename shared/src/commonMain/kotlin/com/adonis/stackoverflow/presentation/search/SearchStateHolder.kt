@@ -86,7 +86,9 @@ class SearchStateHolder(
             when (val result = searchQuestionsUseCase(state.query, page = nextPage)) {
                 is DataResult.Success -> {
                     _uiState.update { current ->
-                        val newQuestions = (current.questions + result.data.items).toImmutableList()
+                        val newQuestions = (current.questions + result.data.items)
+                            .distinctBy { it.id }
+                            .toImmutableList()
                         current.copy(
                             questions = newQuestions,
                             currentPage = nextPage,

@@ -147,6 +147,36 @@ class SearchStateHolderTest {
     }
 
     @Test
+    fun loadMore_dropsQuestionIdsAlreadyOnScreen() = runTest {
+        val firstPage = listOf(
+            TestData.createQuestion(id = 1, title = "First"),
+            TestData.createQuestion(id = 2, title = "Second")
+        )
+        repository.searchQuestionsResult = DataResult.Success(
+            PaginatedResult(firstPage, hasMore = true)
+        )
+
+        stateHolder.updateQuery("kotlin")
+        stateHolder.search()
+        testDispatcher.scheduler.advanceUntilIdle()
+
+        val secondPage = listOf(
+            TestData.createQuestion(id = 2, title = "Second moved"),
+            TestData.createQuestion(id = 3, title = "Third")
+        )
+        repository.searchQuestionsResult = DataResult.Success(
+            PaginatedResult(secondPage, hasMore = false)
+        )
+
+        stateHolder.loadMore()
+        testDispatcher.scheduler.advanceUntilIdle()
+
+        val ids = stateHolder.uiState.value.questions.map { it.id }
+        assertEquals(listOf(1, 2, 3), ids)
+        assertEquals("Second", stateHolder.uiState.value.questions[1].title)
+    }
+
+    @Test
     fun loadMore_whenNoMoreItems_doesNothing() = runTest {
         val questions = TestData.createQuestionList(5)
         repository.searchQuestionsResult = DataResult.Success(
