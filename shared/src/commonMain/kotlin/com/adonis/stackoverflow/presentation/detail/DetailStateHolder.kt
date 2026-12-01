@@ -69,7 +69,12 @@ class DetailStateHolder(
     }
     
     fun clearError() {
-        _uiState.update { it.copy(answersResult = UiState.Default) }
+        val currentAnswers = _uiState.value.answers
+        if (currentAnswers.isNotEmpty()) {
+            _uiState.update { it.copy(answersResult = UiState.Success(currentAnswers)) }
+        } else {
+            _uiState.update { it.copy(answersResult = UiState.Default) }
+        }
     }
     
     fun navigateBack() {

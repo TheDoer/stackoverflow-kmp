@@ -117,7 +117,12 @@ class SearchStateHolder(
     fun retry() = search()
     
     fun clearError() {
-        _uiState.update { it.copy(questionsResult = UiState.Default, loadMoreError = null) }
+        val currentQuestions = _uiState.value.questions
+        if (currentQuestions.isNotEmpty()) {
+            _uiState.update { it.copy(questionsResult = UiState.Success(currentQuestions), loadMoreError = null) }
+        } else {
+            _uiState.update { it.copy(questionsResult = UiState.Default, loadMoreError = null) }
+        }
     }
     
     fun clearLoadMoreError() {
