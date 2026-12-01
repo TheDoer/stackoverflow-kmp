@@ -30,6 +30,17 @@ class HtmlParserTest {
     }
 
     @Test
+    fun `parse image wrapped in a link produces an image and no empty paragraph`() {
+        val html = """<a href="https://stackoverflow.com"><img src="https://i.stack.imgur.com/a.png" alt="diagram"></a>"""
+        val result = HtmlParser.parse(html)
+
+        assertEquals(1, result.size)
+        val image = result[0] as ContentBlock.Image
+        assertEquals("https://i.stack.imgur.com/a.png", image.src)
+        assertEquals("diagram", image.alt)
+    }
+
+    @Test
     fun `parse extracts paragraph from p tag`() {
         val html = "<p>Hello world</p>"
         val result = HtmlParser.parse(html)
