@@ -58,7 +58,6 @@ fun StackOverflowNavHost() {
             ) {
                 DetailViewModel(
                     questionId = questionId,
-                    initialQuestion = null,
                     getQuestionDetailUseCase = appComponent.getQuestionDetailUseCase
                 )
             }

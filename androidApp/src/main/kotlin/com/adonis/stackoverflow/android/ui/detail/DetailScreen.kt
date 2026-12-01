@@ -66,8 +66,8 @@ import com.adonis.stackoverflow.android.ui.theme.LinkBlue
 import com.adonis.stackoverflow.android.ui.theme.StackOverflowOrange
 import com.adonis.stackoverflow.domain.model.Answer
 import com.adonis.stackoverflow.domain.model.Question
-import com.adonis.stackoverflow.presentation.common.displayMessage
-import com.adonis.stackoverflow.presentation.common.isNetworkError
+import com.adonis.stackoverflow.domain.model.displayMessage
+import com.adonis.stackoverflow.domain.model.isNetworkError
 import com.adonis.stackoverflow.presentation.common.toFormattedDate
 import com.adonis.stackoverflow.presentation.common.toRelativeTime
 import com.adonis.stackoverflow.presentation.detail.AnswerSortOrder

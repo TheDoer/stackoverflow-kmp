@@ -3,21 +3,18 @@ import Shared
 
 struct DetailView: View {
     let questionId: Int32
-    let initialQuestion: Question?
     let appComponent: AppComponent
     let onNavigateBack: () -> Void
 
     @StateObject private var viewModel: DetailViewModel
     @State private var showNetworkDialog = false
 
-    init(questionId: Int32, initialQuestion: Question?, appComponent: AppComponent, onNavigateBack: @escaping () -> Void) {
+    init(questionId: Int32, appComponent: AppComponent, onNavigateBack: @escaping () -> Void) {
         self.questionId = questionId
-        self.initialQuestion = initialQuestion
         self.appComponent = appComponent
         self.onNavigateBack = onNavigateBack
         _viewModel = StateObject(wrappedValue: DetailViewModel(
             questionId: questionId,
-            initialQuestion: initialQuestion,
             getQuestionDetailUseCase: appComponent.getQuestionDetailUseCase
         ))
     }

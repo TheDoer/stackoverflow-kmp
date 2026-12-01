@@ -1,26 +1,19 @@
 package com.adonis.stackoverflow.presentation.detail
 
 import com.adonis.stackoverflow.domain.model.Answer
+import com.adonis.stackoverflow.domain.model.DataResult
 import com.adonis.stackoverflow.domain.model.Question
-import com.adonis.stackoverflow.presentation.common.UiState
 import kotlinx.collections.immutable.ImmutableList
 import kotlinx.collections.immutable.persistentListOf
 import kotlinx.collections.immutable.toImmutableList
 
 data class DetailUiState(
     val question: Question? = null,
-    val answersResult: UiState<ImmutableList<Answer>> = UiState.Default,
+    val answers: ImmutableList<Answer> = persistentListOf(),
+    val isLoading: Boolean = false,
+    val error: DataResult.Error? = null,
     val sortOrder: AnswerSortOrder = AnswerSortOrder.ACTIVE
 ) {
-    val isLoading: Boolean
-        get() = answersResult is UiState.Loading
-
-    val answers: ImmutableList<Answer>
-        get() = (answersResult as? UiState.Success)?.data ?: persistentListOf()
-
-    val error: UiState.Error?
-        get() = answersResult as? UiState.Error
-
     val sortedAnswers: ImmutableList<Answer>
         get() {
             if (answers.isEmpty()) return persistentListOf()

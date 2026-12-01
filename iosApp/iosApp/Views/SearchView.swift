@@ -48,8 +48,8 @@ struct SearchView: View {
             }
         }
         .navigationBarTitleDisplayMode(.inline)
-        .onChange(of: viewModel.uiState.error) { newValue in
-            if let error = newValue, error.isNetworkError {
+        .onChange(of: viewModel.uiState.error?.isNetworkError) { newValue in
+            if newValue == true {
                 showNetworkDialog = true
             }
         }

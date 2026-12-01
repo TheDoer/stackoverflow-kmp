@@ -3,7 +3,6 @@ package com.adonis.stackoverflow.presentation.search
 import com.adonis.stackoverflow.domain.model.DataResult
 import com.adonis.stackoverflow.domain.model.Question
 import com.adonis.stackoverflow.domain.usecase.SearchQuestionsUseCase
-import com.adonis.stackoverflow.presentation.common.UiState
 import kotlinx.collections.immutable.toImmutableList
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Job
@@ -43,7 +42,8 @@ class SearchStateHolder(
         searchJob = scope.launch {
             _uiState.update {
                 it.copy(
-                    questionsResult = UiState.Loading,
+                    isLoading = true,
+                    error = null,
                     currentPage = 1,
                     hasMore = false,
                     isLoadingMore = false
@@ -54,7 +54,8 @@ class SearchStateHolder(
                 is DataResult.Success -> {
                     _uiState.update {
                         it.copy(
-                            questionsResult = UiState.Success(result.data.items.toImmutableList()),
+                            questions = result.data.items.toImmutableList(),
+                            isLoading = false,
                             currentPage = 1,
                             hasMore = result.data.hasMore
                         )
@@ -62,7 +63,10 @@ class SearchStateHolder(
                 }
                 is DataResult.Error -> {
                     _uiState.update {
-                        it.copy(questionsResult = UiState.Error(result))
+                        it.copy(
+                            isLoading = false,
+                            error = result
+                        )
                     }
                 }
             }
@@ -82,10 +86,9 @@ class SearchStateHolder(
             when (val result = searchQuestionsUseCase(state.query, page = nextPage)) {
                 is DataResult.Success -> {
                     _uiState.update { current ->
-                        val existingQuestions = current.questions
-                        val newQuestions = (existingQuestions + result.data.items).toImmutableList()
+                        val newQuestions = (current.questions + result.data.items).toImmutableList()
                         current.copy(
-                            questionsResult = UiState.Success(newQuestions),
+                            questions = newQuestions,
                             currentPage = nextPage,
                             hasMore = result.data.hasMore,
                             isLoadingMore = false
@@ -107,12 +110,7 @@ class SearchStateHolder(
     fun retry() = search()
 
     fun clearError() {
-        val currentQuestions = _uiState.value.questions
-        if (currentQuestions.isNotEmpty()) {
-            _uiState.update { it.copy(questionsResult = UiState.Success(currentQuestions), loadMoreError = null) }
-        } else {
-            _uiState.update { it.copy(questionsResult = UiState.Default, loadMoreError = null) }
-        }
+        _uiState.update { it.copy(error = null, loadMoreError = null) }
     }
 
     fun clearLoadMoreError() {
