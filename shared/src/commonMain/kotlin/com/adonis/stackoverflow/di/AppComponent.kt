@@ -41,10 +41,14 @@ interface SharedProvides {
         QuestionRepositoryImpl(api)
     
     @Provides
-    fun provideSearchQuestionsUseCase(repository: QuestionRepository): SearchQuestionsUseCase =
-        SearchQuestionsUseCase(repository)
+    fun provideSearchQuestionsUseCase(
+        repository: QuestionRepository,
+        networkMonitor: NetworkMonitor
+    ): SearchQuestionsUseCase = SearchQuestionsUseCase(repository, networkMonitor)
     
     @Provides
-    fun provideGetQuestionDetailUseCase(repository: QuestionRepository): GetQuestionDetailUseCase =
-        GetQuestionDetailUseCase(repository)
+    fun provideGetQuestionDetailUseCase(
+        repository: QuestionRepository,
+        networkMonitor: NetworkMonitor
+    ): GetQuestionDetailUseCase = GetQuestionDetailUseCase(repository, networkMonitor)
 }

@@ -3,7 +3,6 @@ package com.adonis.stackoverflow.android.ui.detail
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.adonis.stackoverflow.domain.model.Question
-import com.adonis.stackoverflow.domain.network.NetworkMonitor
 import com.adonis.stackoverflow.domain.usecase.GetQuestionDetailUseCase
 import com.adonis.stackoverflow.presentation.detail.AnswerSortOrder
 import com.adonis.stackoverflow.presentation.detail.DetailStateHolder
@@ -14,15 +13,13 @@ import kotlinx.coroutines.flow.StateFlow
 class DetailViewModel(
     questionId: Int,
     initialQuestion: Question?,
-    getQuestionDetailUseCase: GetQuestionDetailUseCase,
-    networkMonitor: NetworkMonitor
+    getQuestionDetailUseCase: GetQuestionDetailUseCase
 ) : ViewModel() {
     
     private val stateHolder = DetailStateHolder(
         questionId = questionId,
         initialQuestion = initialQuestion,
         getQuestionDetailUseCase = getQuestionDetailUseCase,
-        networkMonitor = networkMonitor,
         scope = viewModelScope
     )
     

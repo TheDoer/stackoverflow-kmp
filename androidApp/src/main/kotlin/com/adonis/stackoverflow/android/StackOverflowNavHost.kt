@@ -34,10 +34,7 @@ fun StackOverflowNavHost() {
     ) {
         composable(Routes.SEARCH) {
             val searchViewModel: SearchViewModel = viewModel {
-                SearchViewModel(
-                    appComponent.searchQuestionsUseCase,
-                    appComponent.networkMonitor
-                )
+                SearchViewModel(appComponent.searchQuestionsUseCase)
             }
 
             SearchScreen(
@@ -62,8 +59,7 @@ fun StackOverflowNavHost() {
                 DetailViewModel(
                     questionId = questionId,
                     initialQuestion = null,
-                    getQuestionDetailUseCase = appComponent.getQuestionDetailUseCase,
-                    networkMonitor = appComponent.networkMonitor
+                    getQuestionDetailUseCase = appComponent.getQuestionDetailUseCase
                 )
             }
 

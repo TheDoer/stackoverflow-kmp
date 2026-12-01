@@ -2,7 +2,6 @@ package com.adonis.stackoverflow.presentation.detail
 
 import com.adonis.stackoverflow.domain.model.DataResult
 import com.adonis.stackoverflow.domain.model.Question
-import com.adonis.stackoverflow.domain.network.NetworkMonitor
 import com.adonis.stackoverflow.domain.usecase.GetQuestionDetailUseCase
 import com.adonis.stackoverflow.presentation.common.UiState
 import kotlinx.collections.immutable.toImmutableList
@@ -21,7 +20,6 @@ class DetailStateHolder(
     private val questionId: Int,
     private val initialQuestion: Question?,
     private val getQuestionDetailUseCase: GetQuestionDetailUseCase,
-    private val networkMonitor: NetworkMonitor,
     private val scope: CoroutineScope
 ) {
     private val _uiState = MutableStateFlow(DetailUiState(question = initialQuestion))
@@ -33,13 +31,6 @@ class DetailStateHolder(
     private var loadJob: Job? = null
     
     fun loadDetail() {
-        if (!networkMonitor.isCurrentlyConnected()) {
-            _uiState.update { 
-                it.copy(answersResult = UiState.Error(DataResult.Error.NetworkUnavailable)) 
-            }
-            return
-        }
-        
         loadJob?.cancel()
         loadJob = scope.launch {
             _uiState.update { it.copy(answersResult = UiState.Loading) }

@@ -14,15 +14,13 @@ class DetailViewModel: ObservableObject {
     init(
         questionId: Int32,
         initialQuestion: Question?,
-        getQuestionDetailUseCase: GetQuestionDetailUseCase,
-        networkMonitor: NetworkMonitor
+        getQuestionDetailUseCase: GetQuestionDetailUseCase
     ) {
         self.scope = ViewModelScope()
         self.stateHolder = DetailStateHolder(
             questionId: questionId,
             initialQuestion: initialQuestion,
             getQuestionDetailUseCase: getQuestionDetailUseCase,
-            networkMonitor: networkMonitor,
             scope: scope
         )
         self.uiState = stateHolder.uiState.value

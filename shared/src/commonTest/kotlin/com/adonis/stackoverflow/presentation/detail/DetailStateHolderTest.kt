@@ -33,7 +33,7 @@ class DetailStateHolderTest {
         Dispatchers.setMain(testDispatcher)
         repository = FakeQuestionRepository()
         networkMonitor = FakeNetworkMonitor()
-        useCase = GetQuestionDetailUseCase(repository)
+        useCase = GetQuestionDetailUseCase(repository, networkMonitor)
     }
     
     @AfterTest
@@ -48,7 +48,6 @@ class DetailStateHolderTest {
         questionId = questionId,
         initialQuestion = initialQuestion,
         getQuestionDetailUseCase = useCase,
-        networkMonitor = networkMonitor,
         scope = kotlinx.coroutines.CoroutineScope(testDispatcher)
     )
     

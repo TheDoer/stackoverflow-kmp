@@ -2,6 +2,7 @@ package com.adonis.stackoverflow.domain.usecase
 
 import com.adonis.stackoverflow.domain.model.DataResult
 import com.adonis.stackoverflow.domain.model.PaginatedResult
+import com.adonis.stackoverflow.testutil.FakeNetworkMonitor
 import com.adonis.stackoverflow.testutil.FakeQuestionRepository
 import com.adonis.stackoverflow.testutil.TestData
 import kotlinx.coroutines.test.runTest
@@ -13,12 +14,24 @@ import kotlin.test.assertTrue
 class SearchQuestionsUseCaseTest {
     
     private lateinit var repository: FakeQuestionRepository
+    private lateinit var networkMonitor: FakeNetworkMonitor
     private lateinit var useCase: SearchQuestionsUseCase
     
     @BeforeTest
     fun setUp() {
         repository = FakeQuestionRepository()
-        useCase = SearchQuestionsUseCase(repository)
+        networkMonitor = FakeNetworkMonitor()
+        useCase = SearchQuestionsUseCase(repository, networkMonitor)
+    }
+    
+    @Test
+    fun invoke_whenNoNetwork_returnsNetworkError() = runTest {
+        networkMonitor.setConnected(false)
+        
+        val result = useCase("kotlin")
+        
+        assertTrue(result is DataResult.Error.NetworkUnavailable)
+        assertEquals(0, repository.searchQuestionsCallCount)
     }
     
     @Test

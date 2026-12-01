@@ -36,10 +36,9 @@ class SearchStateHolderTest {
         Dispatchers.setMain(testDispatcher)
         repository = FakeQuestionRepository()
         networkMonitor = FakeNetworkMonitor()
-        useCase = SearchQuestionsUseCase(repository)
+        useCase = SearchQuestionsUseCase(repository, networkMonitor)
         stateHolder = SearchStateHolder(
             searchQuestionsUseCase = useCase,
-            networkMonitor = networkMonitor,
             scope = kotlinx.coroutines.CoroutineScope(testDispatcher)
         )
     }

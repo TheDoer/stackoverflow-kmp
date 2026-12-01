@@ -11,11 +11,10 @@ class SearchViewModel: ObservableObject {
     private var stateTask: Task<Void, Never>?
     private var navigationTask: Task<Void, Never>?
     
-    init(searchQuestionsUseCase: SearchQuestionsUseCase, networkMonitor: NetworkMonitor) {
+    init(searchQuestionsUseCase: SearchQuestionsUseCase) {
         self.scope = ViewModelScope()
         self.stateHolder = SearchStateHolder(
             searchQuestionsUseCase: searchQuestionsUseCase,
-            networkMonitor: networkMonitor,
             scope: scope
         )
         // Get initial state from StateHolder
