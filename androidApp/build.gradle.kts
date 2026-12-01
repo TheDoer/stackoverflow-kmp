@@ -15,6 +15,39 @@ val localProperties = Properties().apply {
     }
 }
 
+// Auto-versioning from git tags (e.g., v1.0.0 -> versionName=1.0.0, versionCode from commit count)
+fun getVersionName(): String {
+    return try {
+        val process = ProcessBuilder("git", "describe", "--tags", "--abbrev=0")
+            .directory(rootProject.projectDir)
+            .start()
+        val exitCode = process.waitFor()
+        if (exitCode == 0) {
+            process.inputStream.bufferedReader().readText().trim().removePrefix("v").ifEmpty { "1.0.0" }
+        } else {
+            "1.0.0"
+        }
+    } catch (e: Exception) {
+        "1.0.0"
+    }
+}
+
+fun getVersionCode(): Int {
+    return try {
+        val process = ProcessBuilder("git", "rev-list", "--count", "HEAD")
+            .directory(rootProject.projectDir)
+            .start()
+        val exitCode = process.waitFor()
+        if (exitCode == 0) {
+            process.inputStream.bufferedReader().readText().trim().toIntOrNull() ?: 1
+        } else {
+            1
+        }
+    } catch (e: Exception) {
+        1
+    }
+}
+
 android {
     namespace = "com.adonis.stackoverflow.android"
     compileSdk = libs.versions.compileSdk.get().toInt()
@@ -23,8 +56,8 @@ android {
         applicationId = "com.adonis.stackoverflow.android"
         minSdk = libs.versions.minSdk.get().toInt()
         targetSdk = libs.versions.targetSdk.get().toInt()
-        versionCode = 1
-        versionName = "1.0.0"
+        versionCode = getVersionCode()
+        versionName = getVersionName()
 
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
         
