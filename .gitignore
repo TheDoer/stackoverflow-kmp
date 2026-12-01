@@ -61,3 +61,4 @@ coverage/
 # Sensitive data
 .env
 .env.local
+notes/
