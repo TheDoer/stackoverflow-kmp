@@ -18,7 +18,7 @@ import com.adonis.stackoverflow.android.ui.search.SearchViewModel
 object Routes {
     const val SEARCH = "search"
     const val DETAIL = "detail/{questionId}"
-    
+
     fun detailRoute(questionId: Int): String = "detail/$questionId"
 }
 
@@ -27,7 +27,7 @@ fun StackOverflowNavHost() {
     val navController = rememberNavController()
     val context = LocalContext.current
     val appComponent = remember { (context.applicationContext as Application).appComponent }
-    
+
     NavHost(
         navController = navController,
         startDestination = Routes.SEARCH
@@ -39,16 +39,15 @@ fun StackOverflowNavHost() {
                     appComponent.networkMonitor
                 )
             }
-            
+
             SearchScreen(
                 viewModel = searchViewModel,
                 onNavigateToDetail = { question ->
-                    QuestionCache.put(question)
                     navController.navigate(Routes.detailRoute(question.id))
                 }
             )
         }
-        
+
         composable(
             route = Routes.DETAIL,
             arguments = listOf(
@@ -56,19 +55,18 @@ fun StackOverflowNavHost() {
             )
         ) { backStackEntry ->
             val questionId = backStackEntry.arguments?.getInt("questionId") ?: return@composable
-            val cachedQuestion = QuestionCache.get(questionId)
-            
+
             val detailViewModel: DetailViewModel = viewModel(
                 key = "detail_$questionId"
             ) {
                 DetailViewModel(
                     questionId = questionId,
-                    initialQuestion = cachedQuestion,
+                    initialQuestion = null,
                     getQuestionDetailUseCase = appComponent.getQuestionDetailUseCase,
                     networkMonitor = appComponent.networkMonitor
                 )
             }
-            
+
             DetailScreen(
                 viewModel = detailViewModel,
                 onNavigateBack = { navController.popBackStack() }
