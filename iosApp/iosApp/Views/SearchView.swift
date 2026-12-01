@@ -22,20 +22,8 @@ struct SearchView: View {
             searchContent
         }
         .toolbar {
-            ToolbarItem(placement: .navigationBarLeading) {
-                Button(action: {}) {
-                    Image(systemName: "line.3.horizontal")
-                }
-                .tint(.primary)
-                .accessibilityLabel(Strings.Accessibility.menu)
-            }
             ToolbarItem(placement: .principal) {
-                HStack(spacing: Dimens.spacingXSmall) {
-                    Image("stackoverflow_logo")
-                        .resizable()
-                        .scaledToFit()
-                        .frame(width: Dimens.iconMedium, height: Dimens.iconMedium)
-                        .accessibilityHidden(true)
+                HStack(spacing: 2) {
                     Text("stack")
                         .font(.headline)
                     Text("overflow")
@@ -194,12 +182,11 @@ struct QuestionRow: View {
     }
 
     var body: some View {
-        HStack(alignment: .top, spacing: Dimens.spacingSmall) {
+        HStack(alignment: .center, spacing: Dimens.spacingSmall) {
             if question.hasAcceptedAnswer {
                 Image(systemName: "checkmark")
-                    .foregroundColor(Color.acceptedGreen)
+                    .foregroundColor(Color.stackOverflowOrange)
                     .frame(width: Dimens.iconMedium)
-                    .padding(.top, 2)
                     .accessibilityHidden(true)
             } else {
                 Spacer()
@@ -233,7 +220,7 @@ struct QuestionRow: View {
                 Text("\(question.viewCount) views")
                     .font(.caption2)
             }
-            .foregroundColor(.secondary)
+            .foregroundColor(.primary)
             .accessibilityHidden(true)
 
             Image(systemName: "chevron.right")

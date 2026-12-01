@@ -21,7 +21,6 @@ import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Check
 import androidx.compose.material.icons.filled.ChevronRight
-import androidx.compose.material.icons.filled.Menu
 import androidx.compose.material.icons.filled.Search
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.ExperimentalMaterial3Api
@@ -62,7 +61,6 @@ import androidx.compose.ui.text.withStyle
 import androidx.compose.ui.unit.dp
 import com.adonis.stackoverflow.android.R
 import com.adonis.stackoverflow.android.ui.components.NoNetworkDialog
-import com.adonis.stackoverflow.android.ui.theme.AcceptedGreen
 import com.adonis.stackoverflow.android.ui.theme.Dimens
 import com.adonis.stackoverflow.android.ui.theme.LinkBlue
 import com.adonis.stackoverflow.android.ui.theme.StackOverflowOrange
@@ -154,14 +152,6 @@ private fun SearchTopBar() {
                     style = MaterialTheme.typography.titleLarge,
                     fontWeight = FontWeight.Bold,
                     color = MaterialTheme.colorScheme.onSurface
-                )
-            }
-        },
-        navigationIcon = {
-            IconButton(onClick = { }) {
-                Icon(
-                    imageVector = Icons.Default.Menu,
-                    contentDescription = stringResource(R.string.cd_menu)
                 )
             }
         },
@@ -359,16 +349,14 @@ private fun QuestionListItem(
             }
             .clickable(onClick = onClick)
             .padding(horizontal = Dimens.spacingLarge, vertical = Dimens.listItemVerticalPadding),
-        verticalAlignment = Alignment.Top
+        verticalAlignment = Alignment.CenterVertically
     ) {
         if (question.hasAcceptedAnswer) {
             Icon(
                 imageVector = Icons.Default.Check,
                 contentDescription = null,
-                tint = AcceptedGreen,
-                modifier = Modifier
-                    .size(Dimens.iconMedium)
-                    .padding(top = 2.dp)
+                tint = StackOverflowOrange,
+                modifier = Modifier.size(Dimens.iconMedium)
             )
         } else {
             Spacer(modifier = Modifier.size(Dimens.iconMedium))
