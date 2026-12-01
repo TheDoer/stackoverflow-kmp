@@ -5,9 +5,7 @@ import io.ktor.client.plugins.HttpTimeout
 import io.ktor.client.plugins.compression.ContentEncoding
 import io.ktor.client.plugins.contentnegotiation.ContentNegotiation
 import io.ktor.client.plugins.defaultRequest
-import io.ktor.client.plugins.logging.LogLevel
-import io.ktor.client.plugins.logging.Logger
-import io.ktor.client.plugins.logging.Logging
+
 import io.ktor.http.ContentType
 import io.ktor.http.contentType
 import io.ktor.serialization.kotlinx.json.json
@@ -38,15 +36,6 @@ fun createHttpClient(): HttpClient {
             requestTimeoutMillis = TIMEOUT_MS
             connectTimeoutMillis = TIMEOUT_MS
             socketTimeoutMillis = TIMEOUT_MS
-        }
-        
-        install(Logging) {
-            logger = object : Logger {
-                override fun log(message: String) {
-                    println("HTTP: $message")
-                }
-            }
-            level = LogLevel.HEADERS
         }
         
         defaultRequest {

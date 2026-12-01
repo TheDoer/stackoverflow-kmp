@@ -14,7 +14,7 @@ import platform.darwin.dispatch_get_main_queue
 
 class IosNetworkMonitor : NetworkMonitor {
     
-    private val _isConnected = MutableStateFlow(true)
+    private val _isConnected = MutableStateFlow(false)
     override val isConnected: StateFlow<Boolean> = _isConnected.asStateFlow()
     
     private val monitor = nw_path_monitor_create()
