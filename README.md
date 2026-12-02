@@ -2,6 +2,35 @@
 
 A Kotlin Multiplatform app that searches Stack Overflow and shows questions with their answers. Android uses Compose, iOS uses SwiftUI. The business logic lives in the shared module so both platforms render the same state.
 
+## Screenshots
+
+### Android
+
+| Search | Detail |
+|--------|--------|
+| ![Android Search](screenshots/android_search.png) | ![Android Detail](screenshots/android_detail.png) |
+
+### iOS
+
+| Search | Detail |
+|--------|--------|
+| ![iOS Search](screenshots/ios_search.png) | ![iOS Detail](screenshots/ios_detail.png) |
+
+## Download
+
+### Android
+
+Download the APK from the [releases](releases/) folder:
+
+- [StackOverflow-debug.apk](releases/StackOverflow-debug.apk) - debug build with LeakCanary
+- [StackOverflow-release.apk](releases/StackOverflow-release.apk) - signed release build
+
+Or build from source (see Running it below).
+
+### iOS
+
+iOS requires building from source. See the iOS section under Running it.
+
 ## Architecture
 
 ![Architecture](docs/architecture.png)
@@ -44,9 +73,31 @@ Versioning is automatic: versionName comes from the latest git tag (e.g. `v1.0.0
 
 ### iOS
 
-Open `iosApp/iosApp.xcodeproj` and run `iosApp` on a simulator.
+Open `iosApp/iosApp.xcodeproj` in Xcode and run `iosApp` on a simulator or device.
 
-The build phase compiles the shared framework with Gradle. Needs JDK 17 or 21. The script looks for Android Studio's JDK at `/Applications/Android Studio.app/Contents/jbr/Contents/Home`. If that's missing, set `JAVA_HOME` yourself.
+**Requirements:**
+
+- Xcode 15 or later
+- JDK 17 or 21 (for compiling the shared Kotlin framework)
+
+**Setup:**
+
+1. Clone the repository
+2. Open `iosApp/iosApp.xcodeproj` in Xcode
+3. Select a simulator or your device
+4. Click Run
+
+The build phase compiles the shared Kotlin framework with Gradle. The script looks for Android Studio's JDK at `/Applications/Android Studio.app/Contents/jbr/Contents/Home`. If you don't have Android Studio, set `JAVA_HOME` to your JDK installation:
+
+```bash
+export JAVA_HOME=/path/to/your/jdk
+```
+
+**Troubleshooting:**
+
+- If the build fails with a Java error, verify `JAVA_HOME` is set correctly
+- First build takes longer because Gradle downloads dependencies and compiles the shared framework
+- Subsequent builds are faster due to Gradle caching
 
 ## Tests
 
