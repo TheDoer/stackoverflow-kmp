@@ -10,6 +10,7 @@
 		2152FB042600AC8F00CF470E /* StackOverflowApp.swift in Sources */ = {isa = PBXBuildFile; fileRef = 2152FB032600AC8F00CF470E /* StackOverflowApp.swift */; };
 		2152FB062600AC8F00CF470E /* ContentView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 2152FB052600AC8F00CF470E /* ContentView.swift */; };
 		2152FB082600AC9000CF470E /* Assets.xcassets in Resources */ = {isa = PBXBuildFile; fileRef = 2152FB072600AC9000CF470E /* Assets.xcassets */; };
+		D1E2F3A40001000100010001 /* LaunchScreen.storyboard in Resources */ = {isa = PBXBuildFile; fileRef = D1E2F3A40001000100010002 /* LaunchScreen.storyboard */; };
 		A1B2C3D40001000100010001 /* SearchView.swift in Sources */ = {isa = PBXBuildFile; fileRef = A1B2C3D40001000100010002 /* SearchView.swift */; };
 		A1B2C3D40001000100010003 /* DetailView.swift in Sources */ = {isa = PBXBuildFile; fileRef = A1B2C3D40001000100010004 /* DetailView.swift */; };
 		A1B2C3D40001000100010005 /* NoNetworkDialog.swift in Sources */ = {isa = PBXBuildFile; fileRef = A1B2C3D40001000100010006 /* NoNetworkDialog.swift */; };
@@ -29,6 +30,7 @@
 		2152FB052600AC8F00CF470E /* ContentView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ContentView.swift; sourceTree = "<group>"; };
 		2152FB072600AC9000CF470E /* Assets.xcassets */ = {isa = PBXFileReference; lastKnownFileType = folder.assetcatalog; path = Assets.xcassets; sourceTree = "<group>"; };
 		2152FB0C2600AC9000CF470E /* Info.plist */ = {isa = PBXFileReference; lastKnownFileType = text.plist.xml; path = Info.plist; sourceTree = "<group>"; };
+		D1E2F3A40001000100010002 /* LaunchScreen.storyboard */ = {isa = PBXFileReference; lastKnownFileType = file.storyboard; path = LaunchScreen.storyboard; sourceTree = "<group>"; };
 		A1B2C3D40001000100010002 /* SearchView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SearchView.swift; sourceTree = "<group>"; };
 		A1B2C3D40001000100010004 /* DetailView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DetailView.swift; sourceTree = "<group>"; };
 		A1B2C3D40001000100010006 /* NoNetworkDialog.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = NoNetworkDialog.swift; sourceTree = "<group>"; };
@@ -76,6 +78,7 @@
 				2152FB032600AC8F00CF470E /* StackOverflowApp.swift */,
 				2152FB052600AC8F00CF470E /* ContentView.swift */,
 				2152FB0C2600AC9000CF470E /* Info.plist */,
+				D1E2F3A40001000100010002 /* LaunchScreen.storyboard */,
 				B1B2C3D40001000100010005 /* Extensions */,
 				A1B2C3D40001000100010010 /* Views */,
 				A1B2C3D40001000100010011 /* ViewModels */,
@@ -192,6 +195,7 @@
 			buildActionMask = 2147483647;
 			files = (
 				2152FB082600AC9000CF470E /* Assets.xcassets in Resources */,
+				D1E2F3A40001000100010001 /* LaunchScreen.storyboard in Resources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
@@ -375,7 +379,7 @@
 				INFOPLIST_KEY_CFBundleDisplayName = StackOverflow;
 				INFOPLIST_KEY_UIApplicationSceneManifest_Generation = YES;
 				INFOPLIST_KEY_UIApplicationSupportsIndirectInputEvents = YES;
-				INFOPLIST_KEY_UILaunchScreen_Generation = YES;
+				INFOPLIST_KEY_UILaunchStoryboardName = LaunchScreen;
 				INFOPLIST_KEY_UISupportedInterfaceOrientations = UIInterfaceOrientationPortrait;
 				IPHONEOS_DEPLOYMENT_TARGET = "$(RECOMMENDED_IPHONEOS_DEPLOYMENT_TARGET)";
 				LD_RUNPATH_SEARCH_PATHS = (
@@ -411,7 +415,7 @@
 				INFOPLIST_KEY_CFBundleDisplayName = StackOverflow;
 				INFOPLIST_KEY_UIApplicationSceneManifest_Generation = YES;
 				INFOPLIST_KEY_UIApplicationSupportsIndirectInputEvents = YES;
-				INFOPLIST_KEY_UILaunchScreen_Generation = YES;
+				INFOPLIST_KEY_UILaunchStoryboardName = LaunchScreen;
 				INFOPLIST_KEY_UISupportedInterfaceOrientations = UIInterfaceOrientationPortrait;
 				IPHONEOS_DEPLOYMENT_TARGET = "$(RECOMMENDED_IPHONEOS_DEPLOYMENT_TARGET)";
 				LD_RUNPATH_SEARCH_PATHS = (

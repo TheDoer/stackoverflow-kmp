@@ -23,12 +23,19 @@ struct SearchView: View {
         }
         .toolbar {
             ToolbarItem(placement: .principal) {
-                HStack(spacing: 2) {
-                    Text("stack")
-                        .font(.headline)
-                    Text("overflow")
-                        .font(.headline)
-                        .fontWeight(.bold)
+                HStack(spacing: Dimens.spacingSmall) {
+                    Image("StackOverflowLogo")
+                        .resizable()
+                        .scaledToFit()
+                        .frame(width: Dimens.iconMedium, height: Dimens.iconMedium)
+                        .accessibilityHidden(true)
+                    HStack(spacing: 0) {
+                        Text("stack")
+                            .font(.headline)
+                        Text("overflow")
+                            .font(.headline)
+                            .fontWeight(.bold)
+                    }
                 }
                 .accessibilityElement(children: .combine)
                 .accessibilityLabel(Strings.appName)
