@@ -12,19 +12,19 @@ class DetailViewModel: ObservableObject {
     private var navigationTask: Task<Void, Never>?
 
     init(
-        questionId: Int32,
+        question: Question,
         getQuestionDetailUseCase: GetQuestionDetailUseCase
     ) {
         self.scope = ViewModelScope()
         self.stateHolder = DetailStateHolder(
-            questionId: questionId,
+            question: question,
             getQuestionDetailUseCase: getQuestionDetailUseCase,
             scope: scope
         )
         self.uiState = stateHolder.uiState.value
         observeState()
         observeNavigation()
-        stateHolder.loadDetail()
+        stateHolder.loadAnswers()
     }
 
     deinit {

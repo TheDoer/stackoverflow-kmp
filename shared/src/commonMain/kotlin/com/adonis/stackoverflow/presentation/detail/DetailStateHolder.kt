@@ -16,11 +16,11 @@ import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 
 class DetailStateHolder(
-    private val questionId: Int,
+    private val question: Question,
     private val getQuestionDetailUseCase: GetQuestionDetailUseCase,
     private val scope: CoroutineScope
 ) {
-    private val _uiState = MutableStateFlow(DetailUiState())
+    private val _uiState = MutableStateFlow(DetailUiState(question = question))
     val uiState: StateFlow<DetailUiState> = _uiState.asStateFlow()
 
     private val _onNavigateBack = MutableSharedFlow<Unit>()
@@ -28,16 +28,15 @@ class DetailStateHolder(
 
     private var loadJob: Job? = null
 
-    fun loadDetail() {
+    fun loadAnswers() {
         loadJob?.cancel()
         loadJob = scope.launch {
             _uiState.update { it.copy(isLoading = true, error = null) }
 
-            when (val result = getQuestionDetailUseCase(questionId)) {
+            when (val result = getQuestionDetailUseCase(question)) {
                 is DataResult.Success -> {
                     _uiState.update {
                         it.copy(
-                            question = result.data.question,
                             answers = result.data.answers.toImmutableList(),
                             isLoading = false
                         )
@@ -52,7 +51,7 @@ class DetailStateHolder(
         }
     }
 
-    fun retry() = loadDetail()
+    fun retry() = loadAnswers()
 
     fun changeSortOrder(sortOrder: AnswerSortOrder) {
         _uiState.update { it.copy(sortOrder = sortOrder) }

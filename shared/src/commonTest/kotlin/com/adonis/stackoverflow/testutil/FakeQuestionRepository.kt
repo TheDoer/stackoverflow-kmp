@@ -11,8 +11,6 @@ class FakeQuestionRepository : QuestionRepository {
     var searchQuestionsResult: DataResult<PaginatedResult<Question>> = 
         DataResult.Success(PaginatedResult(emptyList(), hasMore = false))
     
-    var getQuestionResult: DataResult<Question>? = null
-    
     var getQuestionAnswersResult: DataResult<List<Answer>> = 
         DataResult.Success(emptyList())
     
@@ -27,17 +25,12 @@ class FakeQuestionRepository : QuestionRepository {
         return searchQuestionsResult
     }
     
-    override suspend fun getQuestion(questionId: Int): DataResult<Question> {
-        return getQuestionResult ?: DataResult.Error.ApiError("Question not found")
-    }
-    
     override suspend fun getQuestionAnswers(questionId: Int): DataResult<List<Answer>> {
         return getQuestionAnswersResult
     }
     
     fun reset() {
         searchQuestionsResult = DataResult.Success(PaginatedResult(emptyList(), hasMore = false))
-        getQuestionResult = null
         getQuestionAnswersResult = DataResult.Success(emptyList())
         searchQuestionsCallCount = 0
         lastSearchQuery = null

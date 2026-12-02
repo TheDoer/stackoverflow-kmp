@@ -1,26 +1,26 @@
 # StackOverflow KMP
 
-Kotlin Multiplatform app that searches Stack Overflow and shows questions with their answers. Android uses Compose, iOS uses SwiftUI. The business logic lives in the shared module so both platforms render the same state.
+A Kotlin Multiplatform app that searches Stack Overflow and shows questions with their answers. Android uses Compose, iOS uses SwiftUI. The business logic lives in the shared module so both platforms render the same state.
 
 ## Architecture
 
 ![Architecture](docs/architecture.png)
 
-The shared module is split into three layers: data, domain, and presentation. Domain has no Ktor or serialization imports. The state holders live in presentation and expose a `StateFlow` per screen (SearchUiState, DetailUiState). The platform apps collect that state and forward user actions back. They don't do logic.
+The shared module has three layers: data, domain, and presentation. Domain has no Ktor or serialization imports, it just defines the models and use cases. The state holders live in presentation and expose a `StateFlow` per screen. The platform apps collect that state and forward user actions back. They don't do logic.
 
-## Decisions
+## Why I built it this way
 
 **State holders in shared, not platform ViewModels.** The holders are plain Kotlin with no AndroidX dependency. Each platform owns the coroutine scope through its own ViewModel. The cost is a small wrapper on each side that mostly forwards calls, but the business logic is tested once in commonTest.
 
-**kotlin-inject for DI.** The graph is built at compile time so a missing binding fails the build instead of crashing at runtime. KSP setup is more work than Koin but the safety is worth it. Each platform only supplies the network monitor.
+**kotlin-inject for DI.** The graph is built at compile time so a missing binding fails the build instead of crashing at runtime. KSP setup is more work than Koin but the safety is worth it.
 
-**HTML parsing in shared code.** Stack Overflow returns HTML in bodies. I parse it into typed blocks (paragraph, code, image) in shared code so both apps render the same content and the parser is tested in commonTest. iOS doesn't need WebKit to show text. Trade-off: bold, links, and lists come through as plain text.
+**HTML parsing in shared code.** Stack Overflow returns HTML in bodies. I parse it into typed blocks (paragraph, code, image) in shared code so both apps render the same content and the parser is tested in commonTest. iOS doesn't need WebKit to show text.
 
-**Network check before the API call.** The use case checks connectivity and returns NetworkUnavailable before making the request. The screen shows a dialog instead of a generic error. If the network drops mid-request the IOException still maps to the same offline state.
+**Network check before the API call.** The use case checks connectivity and returns NetworkUnavailable before making the request. The screen shows a custom dialog instead of a generic error.
 
-**Pagination deduplication.** Search is sorted by activity so a question can shift pages while scrolling. Appended results are deduplicated by question id to prevent Compose from crashing on duplicate keys.
+**Pagination deduplication.** Search is sorted by activity so a question can shift pages while scrolling. Appended results are deduplicated by question ID to prevent Compose from crashing on duplicate keys.
 
-## Run it
+## Running it
 
 ### Android
 
@@ -60,9 +60,9 @@ Covers use cases, state holders, and the HTML parser. Tests use fakes for the re
 
 GitHub Actions runs on push and PR to main and develop:
 
-1. runs `./gradlew :shared:allTests` and uploads test reports
-2. builds debug APK and uploads it
-3. builds signed release APK if secrets are configured
+1. Runs `./gradlew :shared:allTests` and uploads test reports
+2. Builds debug APK and uploads it
+3. Builds signed release APK if secrets are configured
 
 iOS builds are not in CI. I run those from Xcode.
 
@@ -71,21 +71,21 @@ iOS builds are not in CI. I run those from Xcode.
 Stack Exchange 2.3. The brief showed 2.2 but the endpoints are the same and 2.3 is current.
 
 - `GET /2.3/search/advanced` - search questions by title
-- `GET /2.3/questions/{id}` - fetch question detail
-- `GET /2.3/questions/{id}/answers` - fetch answers
+- `GET /2.3/questions/{id}/answers` - fetch answers for a question
+
+The search endpoint returns question bodies with `filter=withbody`, so the detail screen already has the question. Only the answers need a second call.
 
 Search fires on submit, not on keystroke. No debounce needed and the anonymous quota doesn't get spent while typing.
 
-## Not done
+## Scope cuts
 
-These are scope cuts for a time-boxed assessment:
+These are intentional cuts for a time-boxed assessment:
 
-- answers pagination stops at 100, doesn't follow has_more
-- no disk cache
-- bold, links, lists are plain text
-- no API key, runs on anonymous quota
+- Answers pagination stops at 100, doesn't follow has_more
+- No disk cache
+- No API key, runs on anonymous quota
 
-## Tech
+## Tech stack
 
 - **shared**: Kotlin 2.1, Coroutines, Ktor, kotlinx.serialization, kotlin-inject
 - **android**: Compose, Material 3, Coil, Navigation Compose
@@ -93,6 +93,6 @@ These are scope cuts for a time-boxed assessment:
 - **build**: Gradle 8.9, KSP
 - **ci**: GitHub Actions
 
-## Git
+## Git strategy
 
 develop is the working branch. main is release. Features go to develop through PRs, then develop merges to main.

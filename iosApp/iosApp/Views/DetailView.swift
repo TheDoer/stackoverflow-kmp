@@ -2,19 +2,19 @@ import SwiftUI
 import Shared
 
 struct DetailView: View {
-    let questionId: Int32
+    let question: Question
     let appComponent: AppComponent
     let onNavigateBack: () -> Void
 
     @StateObject private var viewModel: DetailViewModel
     @State private var showNetworkDialog = false
 
-    init(questionId: Int32, appComponent: AppComponent, onNavigateBack: @escaping () -> Void) {
-        self.questionId = questionId
+    init(question: Question, appComponent: AppComponent, onNavigateBack: @escaping () -> Void) {
+        self.question = question
         self.appComponent = appComponent
         self.onNavigateBack = onNavigateBack
         _viewModel = StateObject(wrappedValue: DetailViewModel(
-            questionId: questionId,
+            question: question,
             getQuestionDetailUseCase: appComponent.getQuestionDetailUseCase
         ))
     }

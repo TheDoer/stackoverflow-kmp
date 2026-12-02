@@ -5,11 +5,10 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.remember
 import androidx.compose.ui.platform.LocalContext
 import androidx.lifecycle.viewmodel.compose.viewModel
-import androidx.navigation.NavType
 import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.composable
 import androidx.navigation.compose.rememberNavController
-import androidx.navigation.navArgument
+import com.adonis.stackoverflow.android.navigation.SelectedQuestionHolder
 import com.adonis.stackoverflow.android.ui.detail.DetailScreen
 import com.adonis.stackoverflow.android.ui.detail.DetailViewModel
 import com.adonis.stackoverflow.android.ui.search.SearchScreen
@@ -17,9 +16,7 @@ import com.adonis.stackoverflow.android.ui.search.SearchViewModel
 
 object Routes {
     const val SEARCH = "search"
-    const val DETAIL = "detail/{questionId}"
-
-    fun detailRoute(questionId: Int): String = "detail/$questionId"
+    const val DETAIL = "detail"
 }
 
 @Composable
@@ -40,24 +37,25 @@ fun StackOverflowNavHost() {
             SearchScreen(
                 viewModel = searchViewModel,
                 onNavigateToDetail = { question ->
-                    navController.navigate(Routes.detailRoute(question.id))
+                    SelectedQuestionHolder.set(question)
+                    navController.navigate(Routes.DETAIL)
                 }
             )
         }
 
-        composable(
-            route = Routes.DETAIL,
-            arguments = listOf(
-                navArgument("questionId") { type = NavType.IntType }
-            )
-        ) { backStackEntry ->
-            val questionId = backStackEntry.arguments?.getInt("questionId") ?: return@composable
+        composable(Routes.DETAIL) {
+            val question = SelectedQuestionHolder.get()
+
+            if (question == null) {
+                navController.popBackStack()
+                return@composable
+            }
 
             val detailViewModel: DetailViewModel = viewModel(
-                key = "detail_$questionId"
+                key = "detail_${question.id}"
             ) {
                 DetailViewModel(
-                    questionId = questionId,
+                    question = question,
                     getQuestionDetailUseCase = appComponent.getQuestionDetailUseCase
                 )
             }

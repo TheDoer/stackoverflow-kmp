@@ -22,20 +22,6 @@ class QuestionRepositoryImpl(
         }
     }
     
-    override suspend fun getQuestion(questionId: Int): DataResult<Question> {
-        return when (val result = api.getQuestion(questionId)) {
-            is DataResult.Success -> {
-                val question = result.data.items.firstOrNull()?.toDomain()
-                if (question != null) {
-                    DataResult.Success(question)
-                } else {
-                    DataResult.Error.ApiError("Question $questionId not found")
-                }
-            }
-            is DataResult.Error -> result
-        }
-    }
-    
     override suspend fun getQuestionAnswers(questionId: Int): DataResult<List<Answer>> {
         return api.getQuestionAnswers(questionId).map { response ->
             response.items

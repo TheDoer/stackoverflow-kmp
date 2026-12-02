@@ -17,6 +17,7 @@ import kotlin.test.BeforeTest
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertFalse
+import kotlin.test.assertNotNull
 import kotlin.test.assertNull
 import kotlin.test.assertTrue
 
@@ -41,29 +42,31 @@ class DetailStateHolderTest {
         Dispatchers.resetMain()
     }
 
-    private fun createStateHolder(questionId: Int = 1) = DetailStateHolder(
-        questionId = questionId,
+    private fun createStateHolder(question: com.adonis.stackoverflow.domain.model.Question = TestData.createQuestion(id = 1)) = DetailStateHolder(
+        question = question,
         getQuestionDetailUseCase = useCase,
         scope = kotlinx.coroutines.CoroutineScope(testDispatcher)
     )
 
     @Test
-    fun initialState_isEmpty() {
-        val stateHolder = createStateHolder()
+    fun initialState_hasQuestionFromConstructor() {
+        val question = TestData.createQuestion(id = 1)
+        val stateHolder = createStateHolder(question)
 
         val state = stateHolder.uiState.value
-        assertNull(state.question)
+        assertNotNull(state.question)
+        assertEquals(question.id, state.question?.id)
         assertTrue(state.answers.isEmpty())
         assertFalse(state.isLoading)
         assertNull(state.error)
     }
 
     @Test
-    fun loadDetail_whenNoNetwork_emitsError() = runTest {
+    fun loadAnswers_whenNoNetwork_emitsError() = runTest {
         networkMonitor.setConnected(false)
         val stateHolder = createStateHolder()
 
-        stateHolder.loadDetail()
+        stateHolder.loadAnswers()
         testDispatcher.scheduler.advanceUntilIdle()
 
         val state = stateHolder.uiState.value
@@ -72,14 +75,13 @@ class DetailStateHolderTest {
     }
 
     @Test
-    fun loadDetail_success_loadsQuestionAndAnswers() = runTest {
+    fun loadAnswers_success_loadsAnswers() = runTest {
         val question = TestData.createQuestion(id = 1)
         val answers = TestData.createAnswerList(3)
-        repository.getQuestionResult = DataResult.Success(question)
         repository.getQuestionAnswersResult = DataResult.Success(answers)
 
-        val stateHolder = createStateHolder(questionId = 1)
-        stateHolder.loadDetail()
+        val stateHolder = createStateHolder(question)
+        stateHolder.loadAnswers()
         testDispatcher.scheduler.advanceUntilIdle()
 
         val state = stateHolder.uiState.value
@@ -90,26 +92,12 @@ class DetailStateHolderTest {
     }
 
     @Test
-    fun loadDetail_whenQuestionFetchFails_emitsError() = runTest {
-        repository.getQuestionResult = DataResult.Error.HttpError(404, "Not found")
-
-        val stateHolder = createStateHolder(questionId = 999)
-        stateHolder.loadDetail()
-        testDispatcher.scheduler.advanceUntilIdle()
-
-        val state = stateHolder.uiState.value
-        assertTrue(state.error is DataResult.Error.HttpError)
-        assertNull(state.question)
-    }
-
-    @Test
-    fun loadDetail_whenAnswersFetchFails_emitsError() = runTest {
+    fun loadAnswers_whenAnswersFetchFails_emitsError() = runTest {
         val question = TestData.createQuestion(id = 1)
-        repository.getQuestionResult = DataResult.Success(question)
         repository.getQuestionAnswersResult = DataResult.Error.HttpError(500, "Server error")
 
-        val stateHolder = createStateHolder(questionId = 1)
-        stateHolder.loadDetail()
+        val stateHolder = createStateHolder(question)
+        stateHolder.loadAnswers()
         testDispatcher.scheduler.advanceUntilIdle()
 
         val state = stateHolder.uiState.value
@@ -133,11 +121,10 @@ class DetailStateHolderTest {
             TestData.createAnswer(id = 2, voteCount = 15),
             TestData.createAnswer(id = 3, voteCount = 10)
         )
-        repository.getQuestionResult = DataResult.Success(question)
         repository.getQuestionAnswersResult = DataResult.Success(answers)
 
-        val stateHolder = createStateHolder()
-        stateHolder.loadDetail()
+        val stateHolder = createStateHolder(question)
+        stateHolder.loadAnswers()
         testDispatcher.scheduler.advanceUntilIdle()
 
         stateHolder.changeSortOrder(AnswerSortOrder.VOTES)
@@ -156,11 +143,10 @@ class DetailStateHolderTest {
             TestData.createAnswer(id = 2, createdTimestamp = 1000L),
             TestData.createAnswer(id = 3, createdTimestamp = 2000L)
         )
-        repository.getQuestionResult = DataResult.Success(question)
         repository.getQuestionAnswersResult = DataResult.Success(answers)
 
-        val stateHolder = createStateHolder()
-        stateHolder.loadDetail()
+        val stateHolder = createStateHolder(question)
+        stateHolder.loadAnswers()
         testDispatcher.scheduler.advanceUntilIdle()
 
         stateHolder.changeSortOrder(AnswerSortOrder.OLDEST)
@@ -175,15 +161,14 @@ class DetailStateHolderTest {
     fun clearError_keepsAnswersLoaded() = runTest {
         val question = TestData.createQuestion(id = 1)
         val answers = TestData.createAnswerList(3)
-        repository.getQuestionResult = DataResult.Success(question)
         repository.getQuestionAnswersResult = DataResult.Success(answers)
 
-        val stateHolder = createStateHolder()
-        stateHolder.loadDetail()
+        val stateHolder = createStateHolder(question)
+        stateHolder.loadAnswers()
         testDispatcher.scheduler.advanceUntilIdle()
 
         repository.getQuestionAnswersResult = DataResult.Error.HttpError(500, "fail")
-        stateHolder.loadDetail()
+        stateHolder.loadAnswers()
         testDispatcher.scheduler.advanceUntilIdle()
 
         stateHolder.clearError()
@@ -194,16 +179,15 @@ class DetailStateHolderTest {
     }
 
     @Test
-    fun retry_loadsDetailAgain() = runTest {
+    fun retry_loadsAnswersAgain() = runTest {
+        val question = TestData.createQuestion(id = 1)
         networkMonitor.setConnected(false)
-        val stateHolder = createStateHolder()
+        val stateHolder = createStateHolder(question)
 
-        stateHolder.loadDetail()
+        stateHolder.loadAnswers()
         testDispatcher.scheduler.advanceUntilIdle()
 
         networkMonitor.setConnected(true)
-        val question = TestData.createQuestion(id = 1)
-        repository.getQuestionResult = DataResult.Success(question)
         repository.getQuestionAnswersResult = DataResult.Success(TestData.createAnswerList(2))
 
         stateHolder.retry()

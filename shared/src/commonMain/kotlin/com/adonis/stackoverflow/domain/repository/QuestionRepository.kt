@@ -9,7 +9,5 @@ interface QuestionRepository {
     
     suspend fun searchQuestions(query: String, page: Int = 1): DataResult<PaginatedResult<Question>>
     
-    suspend fun getQuestion(questionId: Int): DataResult<Question>
-    
     suspend fun getQuestionAnswers(questionId: Int): DataResult<List<Answer>>
 }

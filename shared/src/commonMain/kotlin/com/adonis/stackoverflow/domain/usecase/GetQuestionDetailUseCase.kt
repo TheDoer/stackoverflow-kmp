@@ -16,17 +16,12 @@ class GetQuestionDetailUseCase(
     private val networkMonitor: NetworkMonitor
 ) {
 
-    suspend operator fun invoke(questionId: Int): DataResult<QuestionDetail> {
+    suspend operator fun invoke(question: Question): DataResult<QuestionDetail> {
         if (!networkMonitor.isCurrentlyConnected()) {
             return DataResult.Error.NetworkUnavailable
         }
 
-        val question = when (val result = repository.getQuestion(questionId)) {
-            is DataResult.Success -> result.data
-            is DataResult.Error -> return result
-        }
-
-        return when (val answersResult = repository.getQuestionAnswers(questionId)) {
+        return when (val answersResult = repository.getQuestionAnswers(question.id)) {
             is DataResult.Success -> DataResult.Success(
                 QuestionDetail(question, answersResult.data)
             )
