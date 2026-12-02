@@ -2,11 +2,56 @@
 
 A Kotlin Multiplatform app that searches Stack Overflow and shows questions with their answers. Android uses Compose, iOS uses SwiftUI. The business logic lives in the shared module so both platforms render the same state.
 
+## Functional requirements
+
+- Search Stack Overflow questions by keyword or phrase
+- Display question list with title, body preview, and author
+- Navigate to question detail with full body and answers
+- Network connectivity detection with custom error dialog
+- Portrait layout that scales across all device sizes
+- Sharing of business logic between Android and iOS
+
+## Non-functional requirements
+
+- Accessibility labels for VoiceOver and TalkBack
+- Dynamic font support respecting system text size settings
+- LeakCanary integration to detect retain cycles in debug builds
+- CI pipeline for automated app releases
+
+## Screenshots
+
+### Android
+
+| Search | Detail |
+|--------|--------|
+| ![Android Search](screenshots/android_search.png) | ![Android Detail](screenshots/android_detail.png) |
+
+### iOS
+
+| Search | Detail |
+|--------|--------|
+| ![iOS Search](screenshots/ios_search.png) | ![iOS Detail](screenshots/ios_detail.png) |
+
+## Download
+
+### Android
+
+Download the APK from the [releases](releases/) folder:
+
+- [StackOverflow-debug.apk](releases/StackOverflow-debug.apk) - debug build with LeakCanary
+- [StackOverflow-release.apk](releases/StackOverflow-release.apk) - signed release build
+
+Or build from source (see Running it below).
+
+### iOS
+
+iOS requires building from source. See the iOS section under Running it.
+
 ## Architecture
 
 ![Architecture](docs/architecture.png)
 
-The shared module has three layers: data, domain, and presentation. Domain has no Ktor or serialization imports, it just defines the models and use cases. The state holders live in presentation and expose a `StateFlow` per screen. The platform apps collect that state and forward user actions back. They don't do logic.
+I followed Clean Architecture with MVVM and unidirectional data flow. The shared module has three layers: data, domain, and presentation. Domain has no Ktor or serialization imports, it just defines the models and use cases. The state holders live in presentation and expose a `StateFlow` per screen. The platform apps collect that state and forward user actions back. They don't do logic.
 
 ## Why I built it this way
 
@@ -14,7 +59,7 @@ The shared module has three layers: data, domain, and presentation. Domain has n
 
 **kotlin-inject for DI.** The graph is built at compile time so a missing binding fails the build instead of crashing at runtime. KSP setup is more work than Koin but the safety is worth it.
 
-**HTML parsing in shared code.** Stack Overflow returns HTML in bodies. I parse it into typed blocks (paragraph, code, image) in shared code so both apps render the same content and the parser is tested in commonTest. iOS doesn't need WebKit to show text.
+**HTML parsing in shared code.** Stack Overflow returns HTML in bodies. Rather than embed a WebView (heavy, poor accessibility, no native styling), I parse the HTML into typed blocks (paragraph, code, image) in shared code. Both platforms render these blocks with native components, the parser is tested in commonTest, and iOS doesn't need WebKit.
 
 **Network check before the API call.** The use case checks connectivity and returns NetworkUnavailable before making the request. The screen shows a custom dialog instead of a generic error.
 
@@ -44,9 +89,31 @@ Versioning is automatic: versionName comes from the latest git tag (e.g. `v1.0.0
 
 ### iOS
 
-Open `iosApp/iosApp.xcodeproj` and run `iosApp` on a simulator.
+Open `iosApp/iosApp.xcodeproj` in Xcode and run `iosApp` on a simulator or device.
 
-The build phase compiles the shared framework with Gradle. Needs JDK 17 or 21. The script looks for Android Studio's JDK at `/Applications/Android Studio.app/Contents/jbr/Contents/Home`. If that's missing, set `JAVA_HOME` yourself.
+**Requirements:**
+
+- Xcode 15 or later
+- JDK 17 or 21 (for compiling the shared Kotlin framework)
+
+**Setup:**
+
+1. Clone the repository
+2. Open `iosApp/iosApp.xcodeproj` in Xcode
+3. Select a simulator or your device
+4. Click Run
+
+The build phase compiles the shared Kotlin framework with Gradle. The script looks for Android Studio's JDK at `/Applications/Android Studio.app/Contents/jbr/Contents/Home`. If you don't have Android Studio, set `JAVA_HOME` to your JDK installation:
+
+```bash
+export JAVA_HOME=/path/to/your/jdk
+```
+
+**Troubleshooting:**
+
+- If the build fails with a Java error, verify `JAVA_HOME` is set correctly
+- First build takes longer because Gradle downloads dependencies and compiles the shared framework
+- Subsequent builds are faster due to Gradle caching
 
 ## Tests
 
@@ -77,13 +144,11 @@ The search endpoint returns question bodies with `filter=withbody`, so the detai
 
 Search fires on submit, not on keystroke. No debounce needed and the anonymous quota doesn't get spent while typing.
 
-## Scope cuts
+## Known limitations
 
-These are intentional cuts for a time-boxed assessment:
-
-- Answers pagination stops at 100, doesn't follow has_more
-- No disk cache
-- No API key, runs on anonymous quota
+- Answers limited to 100 per question. The Stack Exchange API caps page size at 100 items. Most questions have fewer answers than that, so I didn't add pagination for answers.
+- No caching. Users search for different questions each time, and answers change as new ones get posted or voted. Caching stale results didn't seem worth the complexity.
+- iOS CI missing. Android builds in GitHub Actions, but iOS builds are manual from Xcode.
 
 ## Tech stack
 
