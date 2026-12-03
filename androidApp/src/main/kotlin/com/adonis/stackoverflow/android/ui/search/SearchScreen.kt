@@ -145,13 +145,13 @@ private fun SearchTopBar() {
                 )
                 Spacer(modifier = Modifier.width(Dimens.spacingSmall))
                 Text(
-                    text = "stack",
+                    text = stringResource(R.string.app_title_stack),
                     style = MaterialTheme.typography.titleLarge,
                     color = MaterialTheme.colorScheme.onSurface,
                     modifier = Modifier.semantics { heading() }
                 )
                 Text(
-                    text = "overflow",
+                    text = stringResource(R.string.app_title_overflow),
                     style = MaterialTheme.typography.titleLarge,
                     fontWeight = FontWeight.Bold,
                     color = MaterialTheme.colorScheme.onSurface
@@ -429,7 +429,8 @@ private fun QuestionListItem(
         
         Column(
             horizontalAlignment = Alignment.End,
-            modifier = Modifier.clearAndSetSemantics { }
+            modifier = Modifier.clearAndSetSemantics { },
+            verticalArrangement = Arrangement.spacedBy(Dimens.spacingXSmall)
         ) {
             Text(
                 text = pluralStringResource(R.plurals.answers_count, question.answerCount, question.answerCount),

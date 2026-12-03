@@ -30,9 +30,9 @@ struct SearchView: View {
                         .frame(width: Dimens.iconMedium, height: Dimens.iconMedium)
                         .accessibilityHidden(true)
                     HStack(spacing: 0) {
-                        Text("stack")
+                        Text(Strings.appTitleStack)
                             .font(.headline)
-                        Text("overflow")
+                        Text(Strings.appTitleOverflow)
                             .font(.headline)
                             .fontWeight(.bold)
                     }
@@ -232,7 +232,7 @@ struct QuestionRow: View {
 
             Spacer()
 
-            VStack(alignment: .trailing, spacing: 2) {
+            VStack(alignment: .trailing, spacing: Dimens.spacingXSmall) {
                 Text("\(question.answerCount) answers")
                     .font(.caption2)
                 Text("\(question.voteCount) votes")

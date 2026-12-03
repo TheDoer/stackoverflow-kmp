@@ -2,6 +2,8 @@ import Foundation
 
 enum Strings {
     static let appName = "StackOverflow"
+    static let appTitleStack = "stack"
+    static let appTitleOverflow = "overflow"
 
     enum Search {
         static let hint = "Search..."

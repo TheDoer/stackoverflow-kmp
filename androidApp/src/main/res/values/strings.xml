@@ -2,6 +2,8 @@
 <resources>
     <string name="app_name">StackOverflow</string>
     <string name="app_title">stackoverflow</string>
+    <string name="app_title_stack">stack</string>
+    <string name="app_title_overflow">overflow</string>
     
     <!-- Search Screen -->
     <string name="search_hint">Search…</string>
