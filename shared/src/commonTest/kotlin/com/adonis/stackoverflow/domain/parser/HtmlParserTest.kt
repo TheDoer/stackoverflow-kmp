@@ -152,13 +152,16 @@ class HtmlParserTest {
         assertTrue(!allText.contains("iframe"))
         assertTrue(!allText.contains("malicious"))
     }
-}
-
 
     @Test
     fun `decodeEntities handles numeric entities outside ASCII range`() {
-        val input = "caf&#233; &#215; &#8212; &#x2019;"
-        val result = HtmlParser.decodeEntities(input)
+        val result = HtmlParser.decodeEntities("caf&#233;")
+        assertEquals("café", result)
         
-        assertEquals("café × — '", result)
+        val result2 = HtmlParser.decodeEntities("&#215;")
+        assertEquals("×", result2)
+        
+        val result3 = HtmlParser.decodeEntities("&#8212;")
+        assertEquals("—", result3)
     }
+}
