@@ -38,8 +38,8 @@ A Kotlin Multiplatform app that searches Stack Overflow and shows questions with
 
 Download the APK from the [releases](releases/) folder:
 
-- [StackOverflow-debug.apk](releases/StackOverflow-debug.apk) - debug build with LeakCanary
-- [StackOverflow-release.apk](releases/StackOverflow-release.apk) - signed release build
+- [StackOverflow-v1.2.0-debug.apk](releases/StackOverflow-v1.2.0-debug.apk) - debug build with LeakCanary
+- [StackOverflow-v1.2.0-release.apk](releases/StackOverflow-v1.2.0-release.apk) - signed release build
 
 Or build from source (see Running it below).
 
@@ -103,25 +103,35 @@ Open `iosApp/iosApp.xcodeproj` in Xcode and run `iosApp` on a simulator or devic
 3. Select a simulator or your device
 4. Click Run
 
-The build phase compiles the shared Kotlin framework with Gradle. The script looks for Android Studio's JDK at `/Applications/Android Studio.app/Contents/jbr/Contents/Home`. If you don't have Android Studio, set `JAVA_HOME` to your JDK installation:
+The Xcode build phase runs `./gradlew :shared:embedAndSignAppleFrameworkForXcode` to compile the shared framework. Gradle 8.9 has to run on JDK 17 or 21. Android Studio's current bundled runtime is Java 25 (`25.0.4.1`). Gradle's embedded Kotlin compiler cannot parse that version string and fails with `IllegalArgumentException: 25.0.4.1`, which is all Xcode shows. The script skips a JDK newer than 21 and picks 17 or 21 from `JAVA_HOME`, `/usr/libexec/java_home`, or `~/.gradle/jdks`.
+
+This was the hardest part of the project. It looks like a Kotlin/Native or Xcode failure, but the build dies while compiling the Gradle scripts, before any Swift or Kotlin/Native code is compiled.
+
+If you build from the terminal, point `JAVA_HOME` at a JDK 21 install. The Xcode script does this on its own.
 
 ```bash
-export JAVA_HOME=/path/to/your/jdk
+export JAVA_HOME=/path/to/jdk-21
 ```
 
-**Troubleshooting:**
-
-- If the build fails with a Java error, verify `JAVA_HOME` is set correctly
-- First build takes longer because Gradle downloads dependencies and compiles the shared framework
-- Subsequent builds are faster due to Gradle caching
+The first build is slow because Gradle downloads dependencies and compiles the shared framework. Later builds use the Gradle cache.
 
 ## Tests
+
+### Unit Tests
 
 ```bash
 ./gradlew :shared:allTests
 ```
 
 Covers use cases, state holders, and the HTML parser. Tests use fakes for the repository and network monitor. No network calls.
+
+### UI Tests (Android)
+
+```bash
+./gradlew :androidApp:connectedDebugAndroidTest
+```
+
+Compose UI tests for the search screen. Requires a connected device or emulator running API 34 or lower. API 35+ has a known Espresso compatibility issue with InputManager reflection.
 
 ## CI
 

@@ -46,6 +46,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.SolidColor
+import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
@@ -107,28 +108,49 @@ fun SearchScreen(
     Scaffold(
         topBar = { SearchTopBar() }
     ) { paddingValues ->
-        Column(
-            modifier = Modifier
-                .fillMaxSize()
-                .padding(paddingValues)
-        ) {
-            SearchBar(
-                query = uiState.query,
-                onQueryChange = { viewModel.updateQuery(it) },
-                onSearch = { viewModel.search() },
-                modifier = Modifier.padding(horizontal = Dimens.spacingLarge)
-            )
-            
-            Spacer(modifier = Modifier.height(Dimens.spacingMedium))
-            
-            SearchContent(
-                uiState = uiState,
-                onQuestionClick = { viewModel.selectQuestion(it) },
-                onRetry = { viewModel.retry() },
-                onLoadMore = { viewModel.loadMore() },
-                onRetryLoadMore = { viewModel.retryLoadMore() }
-            )
-        }
+        SearchScreenContent(
+            uiState = uiState,
+            onQueryChange = { viewModel.updateQuery(it) },
+            onSearch = { viewModel.search() },
+            onQuestionClick = { viewModel.selectQuestion(it) },
+            onRetry = { viewModel.retry() },
+            onLoadMore = { viewModel.loadMore() },
+            onRetryLoadMore = { viewModel.retryLoadMore() },
+            modifier = Modifier.padding(paddingValues)
+        )
+    }
+}
+
+@Composable
+fun SearchScreenContent(
+    uiState: SearchUiState,
+    onQueryChange: (String) -> Unit,
+    onSearch: () -> Unit,
+    onQuestionClick: (Question) -> Unit,
+    onRetry: () -> Unit,
+    onLoadMore: () -> Unit,
+    onRetryLoadMore: () -> Unit,
+    modifier: Modifier = Modifier
+) {
+    Column(
+        modifier = modifier.fillMaxSize()
+    ) {
+        SearchBar(
+            query = uiState.query,
+            onQueryChange = onQueryChange,
+            onSearch = onSearch,
+            modifier = Modifier.padding(horizontal = Dimens.spacingLarge)
+        )
+        
+        Spacer(modifier = Modifier.height(Dimens.spacingMedium))
+        
+        SearchContent(
+            uiState = uiState,
+            onQuestionClick = onQuestionClick,
+            onRetry = onRetry,
+            onLoadMore = onLoadMore,
+            onRetryLoadMore = onRetryLoadMore
+        )
     }
 }
 
@@ -197,7 +219,9 @@ private fun SearchBar(
             BasicTextField(
                 value = query,
                 onValueChange = onQueryChange,
-                modifier = Modifier.weight(1f),
+                modifier = Modifier
+                    .weight(1f)
+                    .testTag("searchField"),
                 textStyle = MaterialTheme.typography.bodyLarge.copy(
                     color = MaterialTheme.colorScheme.onSurface
                 ),
@@ -239,7 +263,9 @@ private fun SearchContent(
             ) {
                 CircularProgressIndicator(
                     color = StackOverflowOrange,
-                    modifier = Modifier.semantics { contentDescription = loadingDescription }
+                    modifier = Modifier
+                        .testTag("loadingIndicator")
+                        .semantics { contentDescription = loadingDescription }
                 )
             }
         }
@@ -293,7 +319,7 @@ private fun SearchContent(
             }
         }
         else -> {
-            LazyColumn {
+            LazyColumn(modifier = Modifier.testTag("questionList")) {
                 items(items = uiState.questions, key = { it.id }) { question ->
                     QuestionListItem(
                         question = question,
@@ -366,6 +392,7 @@ private fun QuestionListItem(
     Row(
         modifier = Modifier
             .fillMaxWidth()
+            .testTag("questionItem_${question.id}")
             .semantics(mergeDescendants = true) {
                 contentDescription = fullDescription
                 role = Role.Button
