@@ -174,11 +174,11 @@ object HtmlParser {
             .replace("&#13;", "")
             .replace(Regex("&#(\\d+);")) { match ->
                 val code = match.groupValues[1].toIntOrNull()
-                if (code != null && code in 32..126) code.toChar().toString() else ""
+                if (code != null && code in 32..0x10FFFF) Char(code).toString() else ""
             }
             .replace(Regex("&#x([0-9A-Fa-f]+);", RegexOption.IGNORE_CASE)) { match ->
                 val code = match.groupValues[1].toIntOrNull(16)
-                if (code != null && code in 32..126) code.toChar().toString() else ""
+                if (code != null && code in 32..0x10FFFF) Char(code).toString() else ""
             }
     }
 }

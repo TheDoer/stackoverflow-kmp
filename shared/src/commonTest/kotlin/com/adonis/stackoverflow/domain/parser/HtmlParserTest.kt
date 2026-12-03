@@ -153,3 +153,12 @@ class HtmlParserTest {
         assertTrue(!allText.contains("malicious"))
     }
 }
+
+
+    @Test
+    fun `decodeEntities handles numeric entities outside ASCII range`() {
+        val input = "caf&#233; &#215; &#8212; &#x2019;"
+        val result = HtmlParser.decodeEntities(input)
+        
+        assertEquals("café × — '", result)
+    }
