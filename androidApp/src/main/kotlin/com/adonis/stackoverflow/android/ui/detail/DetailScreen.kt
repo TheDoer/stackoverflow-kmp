@@ -165,7 +165,7 @@ private fun DetailContent(
     val error = uiState.error
     
     when {
-        uiState.isLoading && uiState.answers.isEmpty() -> {
+        uiState.question == null && uiState.isLoading -> {
             Box(
                 modifier = modifier.fillMaxSize(),
                 contentAlignment = Alignment.Center
@@ -176,7 +176,7 @@ private fun DetailContent(
                 )
             }
         }
-        error != null && !error.isNetworkError -> {
+        uiState.question == null && error != null && !error.isNetworkError -> {
             Box(
                 modifier = modifier.fillMaxSize(),
                 contentAlignment = Alignment.Center
@@ -208,8 +208,45 @@ private fun DetailContent(
                         AnswersSectionHeader(
                             answerCount = uiState.answers.size,
                             sortOrder = uiState.sortOrder,
-                            onSortOrderChange = onSortOrderChange
+                            onSortOrderChange = onSortOrderChange,
+                            isLoading = uiState.isLoading
                         )
+                    }
+                }
+                
+                if (uiState.isLoading && uiState.answers.isEmpty()) {
+                    item(key = "answers_loading") {
+                        Box(
+                            modifier = Modifier
+                                .fillMaxWidth()
+                                .padding(vertical = Dimens.spacingXLarge),
+                            contentAlignment = Alignment.Center
+                        ) {
+                            CircularProgressIndicator(
+                                color = StackOverflowOrange,
+                                modifier = Modifier.semantics { contentDescription = loadingDescription }
+                            )
+                        }
+                    }
+                } else if (error != null && !error.isNetworkError && uiState.answers.isEmpty()) {
+                    item(key = "answers_error") {
+                        Box(
+                            modifier = Modifier
+                                .fillMaxWidth()
+                                .padding(vertical = Dimens.spacingLarge),
+                            contentAlignment = Alignment.Center
+                        ) {
+                            Column(horizontalAlignment = Alignment.CenterHorizontally) {
+                                Text(
+                                    text = error.displayMessage,
+                                    color = MaterialTheme.colorScheme.error
+                                )
+                                Spacer(modifier = Modifier.height(Dimens.spacingMedium))
+                                OutlinedButton(onClick = onRetry) {
+                                    Text(text = stringResource(R.string.retry))
+                                }
+                            }
+                        }
                     }
                 }
                 
@@ -335,7 +372,8 @@ private fun TagChip(tag: String) {
 private fun AnswersSectionHeader(
     answerCount: Int,
     sortOrder: AnswerSortOrder,
-    onSortOrderChange: (AnswerSortOrder) -> Unit
+    onSortOrderChange: (AnswerSortOrder) -> Unit,
+    isLoading: Boolean = false
 ) {
     Row(
         modifier = Modifier
@@ -344,12 +382,21 @@ private fun AnswersSectionHeader(
         horizontalArrangement = Arrangement.SpaceBetween,
         verticalAlignment = Alignment.CenterVertically
     ) {
-        Text(
-            text = pluralStringResource(R.plurals.answers_header, answerCount, answerCount),
-            style = MaterialTheme.typography.titleMedium,
-            fontWeight = FontWeight.Bold,
-            modifier = Modifier.semantics { heading() }
-        )
+        if (isLoading && answerCount == 0) {
+            Text(
+                text = stringResource(R.string.loading_answers),
+                style = MaterialTheme.typography.titleMedium,
+                fontWeight = FontWeight.Bold,
+                modifier = Modifier.semantics { heading() }
+            )
+        } else {
+            Text(
+                text = pluralStringResource(R.plurals.answers_header, answerCount, answerCount),
+                style = MaterialTheme.typography.titleMedium,
+                fontWeight = FontWeight.Bold,
+                modifier = Modifier.semantics { heading() }
+            )
+        }
         
         SegmentedControl(
             options = AnswerSortOrder.entries,

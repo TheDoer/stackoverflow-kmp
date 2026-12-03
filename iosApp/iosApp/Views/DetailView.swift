@@ -190,10 +190,17 @@ struct DetailView: View {
     private var answersSection: some View {
         VStack(alignment: .leading, spacing: Dimens.spacingLarge) {
             HStack {
-                Text(Strings.Detail.answersHeader(viewModel.uiState.answers.count))
-                    .font(.headline)
-                    .fontWeight(.bold)
-                    .accessibilityAddTraits(.isHeader)
+                if viewModel.uiState.isLoading && viewModel.uiState.answers.isEmpty {
+                    Text(Strings.Detail.loadingAnswers)
+                        .font(.headline)
+                        .fontWeight(.bold)
+                        .accessibilityAddTraits(.isHeader)
+                } else {
+                    Text(Strings.Detail.answersHeader(viewModel.uiState.answers.count))
+                        .font(.headline)
+                        .fontWeight(.bold)
+                        .accessibilityAddTraits(.isHeader)
+                }
 
                 Spacer()
 
@@ -203,9 +210,34 @@ struct DetailView: View {
                 )
             }
 
-            ForEach(viewModel.uiState.sortedAnswers, id: \.id) { answer in
-                AnswerRow(answer: answer)
-                Divider()
+            if viewModel.uiState.isLoading && viewModel.uiState.answers.isEmpty {
+                HStack {
+                    Spacer()
+                    ProgressView()
+                        .tint(Color.stackOverflowOrange)
+                        .accessibilityLabel(Strings.Accessibility.loadingAnswers)
+                    Spacer()
+                }
+                .padding(.vertical, Dimens.spacingXLarge)
+            } else if let error = viewModel.uiState.error, !error.isNetworkError, viewModel.uiState.answers.isEmpty {
+                HStack {
+                    Spacer()
+                    VStack(spacing: Dimens.spacingMedium) {
+                        Text(error.displayMessage)
+                            .foregroundColor(.red)
+                        Button(Strings.General.retry) {
+                            viewModel.retry()
+                        }
+                        .buttonStyle(.bordered)
+                    }
+                    Spacer()
+                }
+                .padding(.vertical, Dimens.spacingLarge)
+            } else {
+                ForEach(viewModel.uiState.sortedAnswers, id: \.id) { answer in
+                    AnswerRow(answer: answer)
+                    Divider()
+                }
             }
         }
     }

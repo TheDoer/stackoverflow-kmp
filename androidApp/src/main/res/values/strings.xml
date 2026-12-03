@@ -18,6 +18,7 @@
     <string name="accepted">Accepted</string>
     <string name="answered_date">answered %s</string>
     <string name="answered_full">Answered %s</string>
+    <string name="loading_answers">Loading Answers…</string>
     <string name="asked_full">Asked %s</string>
     <string name="active_full">Active %s</string>
     
