@@ -17,6 +17,7 @@ enum Strings {
         static let sortOldest = "Oldest"
         static let sortVotes = "Votes"
         static let accepted = "Accepted"
+        static let loadingAnswers = "Loading Answers…"
 
         static func answersHeader(_ count: Int) -> String {
             count == 1 ? "1 Answer" : "\(count) Answers"
@@ -51,6 +52,7 @@ enum Strings {
         static let navigateBack = "Navigate back"
         static let loading = "Loading"
         static let loadingMore = "Loading more results"
+        static let loadingAnswers = "Loading answers"
         static let sortDropdown = "Sort answers"
 
         static func questionStats(answers: Int32, votes: Int32, views: Int32) -> String {
