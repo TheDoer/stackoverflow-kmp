@@ -122,6 +122,30 @@ class SearchStateHolderTest {
     }
 
     @Test
+    fun loadMore_usesSubmittedQueryNotCurrentQuery() = runTest {
+        val firstPage = TestData.createQuestionList(5)
+        repository.searchQuestionsResult = DataResult.Success(
+            PaginatedResult(firstPage, hasMore = true)
+        )
+
+        stateHolder.updateQuery("kotlin")
+        stateHolder.search()
+        testDispatcher.scheduler.advanceUntilIdle()
+
+        stateHolder.updateQuery("java")
+
+        val secondPage = (6..10).map { TestData.createQuestion(id = it, title = "Question $it") }
+        repository.searchQuestionsResult = DataResult.Success(
+            PaginatedResult(secondPage, hasMore = false)
+        )
+
+        stateHolder.loadMore()
+        testDispatcher.scheduler.advanceUntilIdle()
+
+        assertEquals("kotlin", repository.lastSearchQuery)
+    }
+
+    @Test
     fun loadMore_appendsQuestions() = runTest {
         val firstPage = TestData.createQuestionList(5)
         repository.searchQuestionsResult = DataResult.Success(

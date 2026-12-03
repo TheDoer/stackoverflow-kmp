@@ -46,7 +46,8 @@ class SearchStateHolder(
                     error = null,
                     currentPage = 1,
                     hasMore = false,
-                    isLoadingMore = false
+                    isLoadingMore = false,
+                    submittedQuery = currentQuery
                 )
             }
 
@@ -75,7 +76,7 @@ class SearchStateHolder(
 
     fun loadMore() {
         val state = _uiState.value
-        if (state.isLoadingMore || !state.hasMore) return
+        if (state.isLoadingMore || !state.hasMore || state.submittedQuery.isBlank()) return
 
         val nextPage = state.currentPage + 1
 
@@ -83,7 +84,7 @@ class SearchStateHolder(
         loadMoreJob = scope.launch {
             _uiState.update { it.copy(isLoadingMore = true) }
 
-            when (val result = searchQuestionsUseCase(state.query, page = nextPage)) {
+            when (val result = searchQuestionsUseCase(state.submittedQuery, page = nextPage)) {
                 is DataResult.Success -> {
                     _uiState.update { current ->
                         val newQuestions = (current.questions + result.data.items)
@@ -117,6 +118,11 @@ class SearchStateHolder(
 
     fun clearLoadMoreError() {
         _uiState.update { it.copy(loadMoreError = null) }
+    }
+
+    fun retryLoadMore() {
+        clearLoadMoreError()
+        loadMore()
     }
 
     fun selectQuestion(question: Question) {

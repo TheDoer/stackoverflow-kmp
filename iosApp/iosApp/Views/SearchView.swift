@@ -159,10 +159,21 @@ struct SearchView: View {
                     .listRowSeparator(.visible)
             }
 
-            if viewModel.uiState.hasMore {
+            if viewModel.uiState.hasMore || viewModel.uiState.loadMoreError != nil {
                 HStack {
                     Spacer()
-                    if viewModel.uiState.isLoadingMore {
+                    if let loadMoreError = viewModel.uiState.loadMoreError {
+                        VStack(spacing: Dimens.spacingSmall) {
+                            Text(loadMoreError.displayMessage)
+                                .font(.caption)
+                                .foregroundColor(.red)
+                            Button(Strings.General.retry) {
+                                viewModel.retryLoadMore()
+                            }
+                            .buttonStyle(.bordered)
+                            .controlSize(.small)
+                        }
+                    } else if viewModel.uiState.isLoadingMore {
                         ProgressView()
                             .tint(Color.stackOverflowOrange)
                             .accessibilityLabel(Strings.Accessibility.loadingMore)
@@ -172,7 +183,9 @@ struct SearchView: View {
                 .padding(.vertical, Dimens.spacingXLarge)
                 .listRowSeparator(.hidden)
                 .onAppear {
-                    viewModel.loadMore()
+                    if viewModel.uiState.loadMoreError == nil {
+                        viewModel.loadMore()
+                    }
                 }
             }
         }

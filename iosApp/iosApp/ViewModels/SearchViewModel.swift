@@ -44,6 +44,10 @@ class SearchViewModel: ObservableObject {
         stateHolder.retry()
     }
     
+    func retryLoadMore() {
+        stateHolder.retryLoadMore()
+    }
+    
     func clearError() {
         stateHolder.clearError()
     }

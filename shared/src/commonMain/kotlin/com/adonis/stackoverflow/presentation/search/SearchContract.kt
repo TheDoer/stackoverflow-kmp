@@ -8,6 +8,7 @@ import kotlinx.collections.immutable.persistentListOf
 
 data class SearchUiState(
     val query: String = "",
+    val submittedQuery: String = "",
     val questions: ImmutableList<Question> = persistentListOf(),
     val isLoading: Boolean = false,
     val error: DataResult.Error? = null,
