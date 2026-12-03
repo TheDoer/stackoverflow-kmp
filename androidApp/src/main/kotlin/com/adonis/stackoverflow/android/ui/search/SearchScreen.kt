@@ -28,8 +28,10 @@ import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
 import androidx.compose.material3.TopAppBar
 import androidx.compose.material3.TopAppBarDefaults
 import androidx.compose.runtime.Composable
@@ -122,7 +124,8 @@ fun SearchScreen(
                 uiState = uiState,
                 onQuestionClick = { viewModel.selectQuestion(it) },
                 onRetry = { viewModel.retry() },
-                onLoadMore = { viewModel.loadMore() }
+                onLoadMore = { viewModel.loadMore() },
+                onRetryLoadMore = { viewModel.retryLoadMore() }
             )
         }
     }
@@ -221,7 +224,8 @@ private fun SearchContent(
     uiState: SearchUiState,
     onQuestionClick: (Question) -> Unit,
     onRetry: () -> Unit,
-    onLoadMore: () -> Unit
+    onLoadMore: () -> Unit,
+    onRetryLoadMore: () -> Unit
 ) {
     val loadingDescription = stringResource(R.string.cd_loading)
     val error = uiState.error
@@ -249,7 +253,7 @@ private fun SearchContent(
                         color = MaterialTheme.colorScheme.error
                     )
                     Spacer(modifier = Modifier.height(Dimens.spacingLarge))
-                    androidx.compose.material3.OutlinedButton(onClick = onRetry) {
+                    OutlinedButton(onClick = onRetry) {
                         Text(text = stringResource(R.string.retry))
                     }
                 }
@@ -297,22 +301,40 @@ private fun SearchContent(
                     HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant)
                 }
                 
-                if (uiState.hasMore) {
+                if (uiState.hasMore || uiState.loadMoreError != null) {
                     item(key = "load_more") {
-                        LaunchedEffect(Unit) {
-                            onLoadMore()
-                        }
+                        val loadMoreError = uiState.loadMoreError
                         Box(
                             modifier = Modifier
                                 .fillMaxWidth()
-                                .padding(vertical = Dimens.spacingXLarge),
+                                .padding(vertical = Dimens.spacingLarge),
                             contentAlignment = Alignment.Center
                         ) {
-                            if (uiState.isLoadingMore) {
-                                CircularProgressIndicator(
-                                    color = StackOverflowOrange,
-                                    modifier = Modifier.size(Dimens.iconLarge)
-                                )
+                            when {
+                                loadMoreError != null -> {
+                                    Column(horizontalAlignment = Alignment.CenterHorizontally) {
+                                        Text(
+                                            text = loadMoreError.displayMessage,
+                                            style = MaterialTheme.typography.bodySmall,
+                                            color = MaterialTheme.colorScheme.error
+                                        )
+                                        Spacer(modifier = Modifier.height(Dimens.spacingSmall))
+                                        TextButton(onClick = onRetryLoadMore) {
+                                            Text(text = stringResource(R.string.retry))
+                                        }
+                                    }
+                                }
+                                uiState.isLoadingMore -> {
+                                    CircularProgressIndicator(
+                                        color = StackOverflowOrange,
+                                        modifier = Modifier.size(Dimens.iconLarge)
+                                    )
+                                }
+                                uiState.hasMore -> {
+                                    LaunchedEffect(Unit) {
+                                        onLoadMore()
+                                    }
+                                }
                             }
                         }
                     }
